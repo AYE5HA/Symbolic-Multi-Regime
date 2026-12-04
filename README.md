@@ -4,7 +4,7 @@ This project investigates how a socially aware mobile robot should allocate reas
 
 The work began as a broader research idea about coordinating social navigation, reasoning, control, and limited computational resources. A small synthetic simulation study was later developed to test selected parts of that idea.
 
-> **Reproducing the results shown here:** The headline findings below come from the **Ver2 notebook pilot**, not the default repository quickstart. To reproduce them, start with the [Ver2 pilot report](docs/ver2-pilot-report.md) and its [pinned notebook](https://github.com/AYE5HA/Symbolic-Multi-Regime/blob/78480a8bef8454472271b1710d52e48cba6b8da9/notebooks/SocialNavR1_Final.ipynb). The quickstart later in this README runs the **Ver1 baseline** and does not reproduce the Ver2 results.
+> **Reproducing the results shown here:** The headline findings below come from the **Ver2 notebook pilot**. Start with the [Ver2 pilot report](docs/ver2-pilot-report.md) and its [pinned notebook](https://github.com/AYE5HA/Symbolic-Multi-Regime/blob/78480a8bef8454472271b1710d52e48cba6b8da9/notebooks/SocialNavR1_Final.ipynb). The main-branch runner is an earlier Ver1 baseline and does not produce these results.
 
 ## Research question
 
@@ -68,18 +68,6 @@ The next steps are:
 3. Run matched experiments that measure live API attempts, successful responses, failures, tokens and wall-clock latency separately from abstract budget units.
 4. Stress-test delayed or unavailable reasoning and examine whether safety checks continue to work.
 5. Assess social appropriateness with people before moving towards physical-robot testing.
-
-## Quickstart: main / Ver1 baseline
-
-Install dependencies and run the original repository implementation:
-
-```bash
-python -m pip install -r requirements.txt
-python experiments/run_benchmark.py
-python experiments/plot_results.py
-```
-
-The main-branch runner compares four policies (B0, B1, B2 and adaptive multi-regime). It is the Ver1 baseline and does not reproduce the five-policy Ver2 notebook pilot. See the [Ver2 pilot report](docs/ver2-pilot-report.md) for the pinned notebook reproduction steps.
 
 ## Main-branch repository structure
 
