@@ -1,4 +1,4 @@
-# Evidence audit and research roadmap
+# Evidence audit and scope for further investigation
 
 ## Purpose
 
@@ -11,7 +11,7 @@ This document separates what the current prototype demonstrates from what the br
 | Human behaviour | Seeded, scripted human trajectories; an intent-shift trajectory changes velocity at a fixed time. | Closed-loop human-robot interaction. Pedestrians do not react to the robot's actions or position. |
 | Scene variation | One human in three scenarios, two in instruction/norm change; seeded offsets are added to human and obstacle positions/velocities. | Broad variation in crowd size, starts, destinations, interaction patterns, sensor noise, or map layouts. |
 | Instruction/norm adaptation | At 2 seconds, the new goal, urgency, revision, and restricted-zone fields are written directly to the shared MissionState. | R4 interpretation of an instruction hidden from B0 and the other baselines. Every policy observes the changed state. |
-| Resource shock | The resource_shock flag is active from step zero and the initial abstract budget is 14 rather than 40. The adaptive router suppresses R4 in this scenario. | A mid-episode shock, increased reasoning cost, or inference-latency disruption. |
+| Resource shock | The resource_shock flag is active from step zero, and the initial abstract budget is 14 rather than 40. The adaptive router suppresses R4 in this scenario. | A mid-episode shock, increased reasoning cost, or inference-latency disruption. |
 | R1 | Sampling-based risk estimation using Gaussian motion prediction and a Wilson upper bound; used to assess candidate actions against safety/social constraints. | Calibration and external validity of the risk estimate; a formal safety guarantee is not established. |
 | R4 | Optional Gemini-backed proposal interface; bounded heading bias and regime hint; local fallback. | Physical delay handling. R4 runs inline; wall-clock time is measured but does not advance simulation time. The committed export contains no live Gemini calls. |
 | R2 | Logistic learner trained on 40 synthetic feature-label records sampled from hand-specified class ranges; 32 train and 8 held-out validation records. Runtime confidence is a 50/50 blend of learned and hand-coded smoothed heuristic scores. | Generalization to observed human demonstrations. The 1.00 validation score is a generator-internal check, not external validation. |
@@ -31,14 +31,8 @@ This document separates what the current prototype demonstrates from what the br
 
 These are evidence-status labels for this pilot, not conclusions about whether the research hypotheses are true.
 
-## Next-stage research plan
+### Scope for further investigation
 
-| Stage | Focus | Deliverable / completion test |
-|---|---|---|
-| 1. Literature and environment audit | Compare RARRL, PAD, SocialNav, and Embodied-R1; assess SocialGym 2.0 and SocNavBench as candidate evaluation environments. Map assumptions, baselines, observations/actions, and simulator interfaces. | Focused related-work matrix, refined research question, and simulator feasibility note. |
-| 2. Ver3 environment | Add responsive pedestrians with random starts/goals, bottlenecks, and repeatable mid-episode disruptions. Make the instruction genuinely unavailable to B0 if testing semantic interpretation. | B0 no longer sits at a success ceiling; scenario mechanics and seeds are documented. |
-| 3. R2 data validity | Replace generated class-range samples with labelled trajectories or a documented dataset. Split by episode and, where possible, person/sequence/map. Report per-class precision/recall/F1, confusion matrix, and calibration. | Held-out evaluation on data independent of the training generator. |
-| 4. Fair baselines | Specify B0, B1, a role-and-budget B2, a budget-capped full-stack baseline, and a genuine always-deliberative reference. Match access, seeds, and budgets. | All methods run on identical scenario realizations with documented policy logic. |
-| 5. H1-H3 experiments | Predeclare primary outcomes and acceptable success/safety bounds. Pilot variance, select a justified seed count (target at least 50 per scenario if feasible), report paired effects and confidence intervals. Ablate R1-R4 and audit decision traces by replaying predicates. | Each hypothesis receives a supported, inconclusive, or contradicted verdict. |
-| 6. Live R4 | Add asynchronous or delayed R4 execution while R0/R1 continue safe operation. Compare live model and deterministic fallback under matched prompts and scenarios. | Calls, failures, tokens, p50/p95 latency, and simulated waiting behaviour are separately measured. |
-| 7. External check and paper | Implement one external simulator adapter only after verifying that it runs and supports the required observations/actions. Keep human studies separate until ethics approval. | Reproducible adapter, technical report or workshop-paper draft, and a versioned release. |
+The current pilot provides an initial basis for examining resource-aware reasoning in social robot navigation. Several questions remain open, including the evaluation's validity and generalisability, the reliability of learned social-context estimates beyond synthetic examples, and the relationship between reasoning-resource allocation and actual inference costs.
+
+Further investigation could also consider evaluation in established social-navigation environments. The appropriate scope and methodology remain open to refinement based on the research question, data and computational resources, and relevant feedback.
