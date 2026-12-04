@@ -1,0 +1,9 @@
+scenario,policy,r1_shield_enabled,success_mean,collision_mean,min_clr_mean,soc_viol_mean,overrides_mean,trace_cons_mean
+instruction_norm_change,B0_reactive,false,0.800,0.200,0.0464,3.400,0.000,1.000
+instruction_norm_change,B0_reactive,true,1.000,0.000,0.2926,2.800,9.000,1.000
+instruction_norm_change,adaptive_multi_regime,false,1.000,0.000,0.3326,2.800,0.000,1.000
+instruction_norm_change,adaptive_multi_regime,true,1.000,0.000,0.3616,2.600,1.000,1.000
+intent_shift,B0_reactive,false,0.000,1.000,-0.1530,2.800,0.000,1.000
+intent_shift,B0_reactive,true,1.000,0.000,0.5982,3.800,9.600,1.000
+intent_shift,adaptive_multi_regime,false,1.000,0.000,0.9840,0.000,0.000,1.000
+intent_shift,adaptive_multi_regime,true,1.000,0.000,0.9840,0.000,0.000,1.000
