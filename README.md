@@ -154,7 +154,7 @@ The full notebook, exported CSVs, and detailed run notes are available on the [`
 4. **Test when reasoning is delayed or unavailable.** Check how the system responds when a reasoning module is slow or cannot be reached, and whether its safety checks continue to work as expected.
 5. **Evaluate with people and, later, a physical robot.** Study whether people consider the robot's navigation socially appropriate before moving towards real-world testing.
 
-## 7. Repository structure
+## 6. Repository structure
 
 ```text
 .
@@ -186,7 +186,7 @@ The full notebook, exported CSVs, and detailed run notes are available on the [`
 - `experiments/plot_results.py` generates result visualisations.
 - `results/metrics/` stores experiment metrics.
 
-## References
+## 7. References
 
 The related-work discussion is informed by the following papers and research directions. They are starting points for the comparison, not evidence that the proposed combination is novel by itself.
 
