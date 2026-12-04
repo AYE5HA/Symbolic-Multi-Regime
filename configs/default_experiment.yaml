@@ -1,25 +1,20 @@
 experiment:
-  name: multi_regime_social_nav_v1
+  name: socialnav_r1_ver2_prototype
   seeds: [42, 43, 44, 45, 46]
   max_steps: 36
   dt_s: 0.25
   initial_budget: 40.0
   shock_initial_budget: 14.0
   risk_samples: 128
-  max_r4_calls_per_episode: 3
+  max_live_r4_calls_per_episode: 1
   r4_model: gemini-2.5-flash
-
-scenarios:
-  - nominal
-  - intent_shift
-  - instruction_norm_change
-  - resource_shock
-
-policies:
-  - B0_reactive
-  - B1_fixed_pipeline
-  - B2_act_think_budget
-  - adaptive_multi_regime
-
+  r4_execution_mode: live_if_configured
+scenarios: [nominal, intent_shift, instruction_norm_change, resource_shock]
+policies: [B0_reactive, B1_fixed_pipeline, B2_act_think_budget, B3_full_reasoning_stack, adaptive_multi_regime]
+ablations:
+  r1_shield:
+    scenarios: [intent_shift, instruction_norm_change]
+    policies: [B0_reactive, adaptive_multi_regime]
+    enabled_values: [true, false]
 output:
-  results_dir: results
+  results_dir: results/metrics
