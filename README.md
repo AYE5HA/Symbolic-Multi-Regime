@@ -10,15 +10,6 @@ The umbrella question describes the broader research direction. The current Ver2
 
 This narrower question defines what the current pilot can address. Ver2 does not establish real-world navigation safety, human-judged social appropriateness, or actual foundation-model inference cost.
 
-## Version control
-
-Versions are maintained as Git branches rather than duplicated version folders:
-
-- `ver1`: original modular implementation.
-- `ver2-notebook`: notebook-led Ver2 prototype, extracted repository implementation, and pilot artifacts.
-- `main`: integration/default branch.
-
-**Result-producing code snapshot:** commit [`78480a8bef8454472271b1710d52e48cba6b8da9`](https://github.com/AYE5HA/Symbolic-Multi-Regime/tree/78480a8bef8454472271b1710d52e48cba6b8da9) contains the notebook source and experiment configuration used for the pilot. **Committed results snapshot:** commit [`872ccd4e5665d4b1cd8fb16953a608d93a1bd81f`](https://github.com/AYE5HA/Symbolic-Multi-Regime/tree/872ccd4e5665d4b1cd8fb16953a608d93a1bd81f) contains the exported result files and run metadata. These hashes pin both the code and the data; they do not depend on a branch name.
 
 ## Conceptual framework
 
