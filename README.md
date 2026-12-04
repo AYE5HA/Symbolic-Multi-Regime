@@ -4,6 +4,8 @@ This project investigates how a socially aware mobile robot should allocate reas
 
 The work began as a broader research idea about coordinating social navigation, reasoning, control, and limited computational resources. A small synthetic simulation study was later developed to test selected parts of that idea.
 
+> **Reproducing the results shown here:** The headline findings below come from the **Ver2 notebook pilot**, not the default repository quickstart. To reproduce them, start with the [Ver2 pilot report](docs/ver2-pilot-report.md) and its [pinned notebook](https://github.com/AYE5HA/Symbolic-Multi-Regime/blob/78480a8bef8454472271b1710d52e48cba6b8da9/notebooks/SocialNavR1_Final.ipynb). The quickstart later in this README runs the **Ver1 baseline** and does not reproduce the Ver2 results.
+
 ## Research question
 
 > Under changing human behavior and mission demands, how does allocating reasoning effort affect safety, social compliance, mission progress, and inference cost in mobile-robot navigation?
