@@ -33,6 +33,12 @@ The synthetic adapter is a controlled software testbed, but its scenarios are si
 
 These choices make the pilot useful for checking software integration and comparing policies inside one repeatable toy environment. They do not yet test closed-loop human-robot interaction or the full scenario suite in the research reference.
 
+### R2 learner: what the validation score means
+
+The notebook creates 40 synthetic feature-label records by sampling each behaviour class from manually specified, class-specific uniform feature ranges. The records are grouped into 10 generated episode IDs, with four records per ID. Eight generated IDs (32 records) are used for training; two IDs (8 records) are held out for validation. The reported 1.00 validation label accuracy is computed across the eight held-out synthetic windows and their four binary behaviour labels. This split avoids placing records with the same generated episode ID on both sides, but it remains a check that the learner can separate patterns from the same hand-designed generator. It is not validation on observed human demonstrations, real trajectories, or independently labelled behaviour.
+
+At runtime, the confidence for each available behaviour is a 50/50 blend of the learned score and a hand-coded, temporally smoothed heuristic score (`use_learned_weight=0.5`). The R2 component therefore combines a small synthetic classifier with hand-written signals; its pilot output should not be described as a validated learned estimate of human intent.
+
 ### Policies
 
 | Policy | Description |
