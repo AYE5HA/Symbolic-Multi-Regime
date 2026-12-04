@@ -45,6 +45,8 @@ The Ver2 evaluation question is:
 
 The pilot compares five policies across four scenarios with five paired seeds (42–46), for 100 main-benchmark episodes. A separate 40-episode R1 shield ablation was also run.
 
+**Baseline note:** B2 is a project-defined heuristic for act-versus-think allocation. It is inspired by the broader reasoning-allocation problem studied by RARRL, but it is not a reproduction of RARRL's learned orchestration policy.
+
 In this pilot:
 
 - All five policies reached the goal without collision in the nominal and intent-shift scenarios.
@@ -58,7 +60,12 @@ The pilot uses a synthetic 2D environment and synthetic R2 demonstration example
 
 The current prototype does not yet validate R2 on human-collected pedestrian data, transfer to an established external social-navigation benchmark, or assess social appropriateness with human participants. The committed pilot also does not provide a live Gemini inference-cost comparison. Gemini was used during development across multiple Colab notebook iterations; the specific committed 100-episode export records no live API calls, API failures or reported tokens. These are distinct facts, not a project-wide claim that the API was never used.
 
-Next steps are to validate R2 on labelled human trajectories, test in an established social-navigation benchmark, run matched live-inference/resource experiments, stress-test delayed or unavailable reasoning, and assess social appropriateness with people before physical-robot testing.
+The next steps are:
+1. Validate R2 on labelled human trajectories, with held-out participants, episodes or maps.
+2. Test the system in an established social-navigation benchmark.
+3. Run matched experiments that measure live API attempts, successful responses, failures, tokens and wall-clock latency separately from abstract budget units.
+4. Stress-test delayed or unavailable reasoning and examine whether safety checks continue to work.
+5. Assess social appropriateness with people before moving towards physical-robot testing.
 
 ## Quickstart: main / Ver1 baseline
 
@@ -99,6 +106,6 @@ The main-branch runner compares four policies (B0, B1, B2 and adaptive multi-reg
 1. Jun Liu, Pu Zhao, Zhenglun Kong, Xuan Shen, Peiyan Dong, Fan Yang, Lin Cui, Hao Tang, Geng Yuan, Wei Niu, Wenbin Zhang, Xue Lin, Gaowen Liu, Yanzhi Wang, and Dong Huang. 2026. **When Should a Robot Think? Resource-Aware Reasoning via Reinforcement Learning for Embodied Robotic Decision-Making.** arXiv:2603.16673. [arXiv](https://arxiv.org/abs/2603.16673).
 2. Edison Jair Bejarano Sepulveda, Valerio Bo, Alberto Sanfeliu, and Anais Garrell. 2026. **Perception–Awareness–Decision: Socially-Aware Robot Navigation and Interaction.** Companion Proceedings of the 21st ACM/IEEE International Conference on Human-Robot Interaction (HRI Companion '26), pp. 258–262. [DOI](https://doi.org/10.1145/3776734.3794394).
 3. Ziyi Chen, Yingnan Guo, Zedong Chu, Minghua Luo, Yanfen Shen, Mingchao Sun, Junjun Hu, Shichao Xie, Kuan Yang, Pei Shi, Zhining Gu, Lu Liu, Honglin Han, Xiaolong Wu, Mu Xu, and Yu Zhang. 2026. **SocialNav: Training Human-Inspired Foundation Model for Socially-Aware Embodied Navigation.** Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 28796–28806. [CVF Open Access](https://openaccess.thecvf.com/content/CVPR2026/html/Chen_SocialNav_Training_Human-Inspired_Foundation_Model_for_Socially-Aware_Embodied_Navigation_CVPR_2026_paper.html).
-4. Yifu Yuan, Hajin Cui, Yaoting Huang, Fei Ni, Zibin Dong, Pengyi Li, Yan Zheng, Hongyao Tang, and Jianye Hao. 2026. **Embodied-R1: Reinforced Embodied Reasoning for General Robotic Manipulation.** International Conference on Learning Representations (ICLR). [Project page](https://embodied-r1.github.io/).
+4. Yifu Yuan, Haijin Cui, Yaoting Huang, Fei Ni, Zibin Dong, Pengyi Li, Yan Zheng, Hongyao Tang, and Jianye Hao. 2026. **Embodied-R1: Reinforced Embodied Reasoning for General Robotic Manipulation.** International Conference on Learning Representations (ICLR). [Project page](https://embodied-r1.github.io/).
 5. Rohan Chandra, Zayne Sprague, and Joydeep Biswas. 2024. **SOCIALGYM 2.0: Simulator for Multi-Robot Learning and Navigation in Shared Human Spaces.** Proceedings of the AAAI Conference on Artificial Intelligence, 38(21), pp. 23778–23780. [DOI](https://doi.org/10.1609/aaai.v38i21.30562).
 6. Abhijat Biswas, Allan Wang, Gustavo Silvera, Aaron Steinfeld, and Henny Admoni. 2022. **SocNavBench: A Grounded Simulation Testing Framework for Evaluating Social Navigation.** ACM Transactions on Human-Robot Interaction, 11(3), Article 26, pp. 1–24. [DOI](https://doi.org/10.1145/3476413).
