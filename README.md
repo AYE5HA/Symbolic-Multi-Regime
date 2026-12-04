@@ -96,7 +96,7 @@ The committed five-seed export was executed in a Python 3.13.5 notebook environm
 │       ├── README.md
 │       ├── RUN_METADATA.md
 │       ├── benchmark_5seed.csv
-│       ├── episodes_5seed.csv.gz
+│       ├── episodes_5seed.csv
 │       └── h3_ablation_5seed.csv
 ├── ver1/                 # preserved earlier modular implementation
 └── README.md
