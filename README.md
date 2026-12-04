@@ -154,7 +154,7 @@ The orchestration budget uses fixed abstract units:
 
 | Resource | Budget units |
 |---|---:|
-| R0 reflexive control | Base control path; no optional-resource charge |
+| R0 reflexive control | 0.00 |
 | R1 safety shield | Always active; no optional-resource charge |
 | R2 symbolic social rules | 0.16 |
 | R2 case-memory retrieval | 0.10 |
