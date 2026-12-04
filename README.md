@@ -1,148 +1,161 @@
 # Resource-Aware Multi-Regime Reasoning for Social Robot Navigation
 
-This project explores how a socially aware robot should decide **how much reasoning to use, which capabilities to involve, and when to involve them** while navigating around people.
+This project explores how a mobile robot can allocate different reasoning and control capabilities as human behaviour, social context, mission requirements, and available resources change.
 
-The work began as a conceptual framework: a way to think about the relationship between social navigation, reasoning, control, and limited computational resources. A small simulation study was then developed to examine some of the framework's ideas empirically.
+> **Umbrella research question:** Under changing human behavior and mission demands, how does allocating reasoning effort affect safety, social compliance, mission progress, and inference cost in mobile-robot navigation?
 
-## 1. The problem
+The umbrella question describes the broader research direction. The current Ver2 implementation tests only a limited part of that question in a seeded synthetic 2D environment.
 
-Human behaviour, social context, and mission requirements can change while a robot is navigating. More reasoning may improve a decision, but it also has latency and resource costs.
+> **Ver2 evaluation question:** In this synthetic 2D testbed, how does adaptive multi-regime orchestration compare with the implemented baselines on task performance, simulated safety/social proxies, and abstract reasoning-budget use?
 
-A robot therefore needs to do more than choose between moving reactively and calling a large reasoning model. It needs to decide how control and reasoning capabilities should be allocated as the situation changes, while respecting safety constraints and the mission.
+This narrower question defines what the current pilot can address. Ver2 does not establish real-world navigation safety, human-judged social appropriateness, or actual foundation-model inference cost.
 
-**Research question**
+## Version control
 
-> Under changing human behavior and mission demands, how does allocating reasoning effort affect safety, social compliance, mission progress, and inference cost in mobile-robot navigation?
+Versions are maintained as Git branches rather than duplicated version folders:
 
-## 2. How the research idea developed
+- `ver1`: original modular implementation.
+- `ver2-notebook`: notebook-led Ver2 prototype, extracted repository implementation, and pilot artifacts.
+- `main`: integration/default branch.
 
-The framework grew from reading work across resource-aware reasoning, socially aware navigation, and embodied spatial reasoning. The aim was to understand what each line of work contributes, where their assumptions differ, and what becomes important when they are considered together.
+The notebook source and experiment configuration for the result-producing snapshot are pinned at commit [`78480a8bef8454472271b1710d52e48cba6b8da9`](https://github.com/AYE5HA/Symbolic-Multi-Regime/commit/78480a8bef8454472271b1710d52e48cba6b8da9). The README and exported result artifacts are added in a later commit; this source hash identifies the notebook code used for the committed pilot outputs.
 
-- **Resource-aware reasoning and orchestration (RARRL):** This work makes reasoning roles and computational budgets part of an embodied agent's decision process. It motivated the question of how reasoning effort should be allocated. The project investigates this question in social navigation, where the robot must also account for human behaviour, social context, and safety.
-- **Socially aware navigation and interaction (PAD):** This work connects perception, social awareness, mission objectives, safety, and interaction. It helped establish that navigation around people is not simply geometric obstacle avoidance: the robot's response depends on social signals and the situation.
-- **SocialNav (CVPR 2026):** This work brings high-level social-norm reasoning together with low-level trajectory generation. It is an important related approach when considering how social reasoning and physical navigation can be coordinated.
-- **Embodied-R1:** This work explores spatial reasoning and grounding for embodied tasks, particularly robotic manipulation. It informed the broader interest in embodied reasoning, while remaining distinct from the social-navigation problem studied here.
+## Conceptual framework
 
-Reading these works together led to the central design question: **how should a robot allocate reasoning and control capabilities when social situations, human behaviour, mission demands, and available resources change?**
+The broader proposal is a resource-aware neuro-symbolic multi-regime architecture. R0–R4 are capabilities that can be composed at different rates and with different decision authority; they are not mutually exclusive sequential states.
 
-The project does not claim that social navigation, multi-module architectures, or resource-aware reasoning are individually new. Its intended contribution is to formulate and investigate their combination as a resource-aware, safety-constrained, multi-regime reasoning and control framework for social navigation. The scope and novelty of that combination require continued comparison with related work.
-
-## 3. Proposed framework
-
-The proposed approach is a **hybrid neuro-symbolic, multi-regime architecture** that coordinates control, social-context estimation, planning, and deliberation. It is intended to learn from demonstrations and observed behaviour, while symbolic constraints govern safety and resource limits.
-
-The regimes below describe different capabilities. They are not mutually exclusive states in a rigid sequence. Low-level control and safety monitoring can remain active while other capabilities are invoked when needed.
-
-| Capability | Role in the proposed framework |
+| Capability | Intended role |
 |---|---|
-| **R0 — Reflexive navigation and control** | Maintains goal-directed movement through a fast navigation controller. |
-| **R1 — Symbolic safety and social constraints** | Checks candidate actions against explicit physical-safety and social constraints. It remains an always-on safety layer rather than an optional reasoning mode. |
-| **R2 — Social-context and intent estimation** | Uses observed trajectories and social cues to estimate human behaviour and context under uncertainty. These estimates are evidence, not certainty about a person's intentions. |
-| **R3 — Local planning and counterfactual evaluation** | Evaluates candidate trajectories, detours, or subgoals when reactive control is insufficient. |
-| **R4 — Deliberative reasoning** | Handles situations that call for higher-level reasoning, such as semantic ambiguity, complex instruction changes, or multi-party interaction. |
+| R0 | Fast reflexive navigation and control |
+| R1 | Explicit symbolic safety and social constraints |
+| R2 | Social-context and human-intent estimation |
+| R3 | Local multi-waypoint planning and counterfactual evaluation |
+| R4 | Higher-level deliberation for semantic ambiguity and complex interaction |
 
-### The multi-regime orchestrator
+The intended orchestrator considers mission urgency, social context, uncertainty, and resource availability while retaining explicit safety constraints. Learning from demonstrations and observed behaviour remains part of the broader research direction.
 
-The orchestrator is the coordinating part of the framework. It uses information such as mission state, human behaviour and social context, safety conditions, uncertainty, history, and remaining reasoning resources to decide which capabilities should contribute to the current decision.
+## Ver2 implementation
 
-This is not simply an `ACT` versus `THINK` switch, nor does it require selecting exactly one regime at every timestep. The design allows capabilities to be combined, invoked at different rates, and given different levels of decision authority. The intention is to use the reasoning effort warranted by the situation without allowing mission urgency or computational pressure to bypass the safety constraints.
+The canonical empirical record is [`notebooks/SocialNavR1_Final.ipynb`](notebooks/SocialNavR1_Final.ipynb). It uses an included synthetic social-navigation adapter and contains the benchmark, trace logging, and evaluation code. The environment is a seeded 2D testbed; it is not an external social-navigation simulator.
 
-A decision trace records the conditions considered, the capabilities selected, the reasons for escalation or fallback, and any safety intervention. Explanations should be grounded in the actual decision predicates and actions; a generated explanation alone is not evidence that it faithfully describes the decision process.
+The prototype includes reflexive R0 control, an R1 predictive constraint shield, R2 social-context estimation, symbolic social reasoning, within-episode case retrieval, R3 multi-waypoint candidate planning, a proposal critic, an adaptive reasoning portfolio, and optional Gemini-backed R4 deliberation. The notebook includes software contract checks for selected components. These checks do not establish real-world performance or safety.
 
-## 4. Initial empirical study
+### R4 inference and resource accounting
 
-A lightweight synthetic social-navigation environment was used to examine the behaviour of several navigation and reasoning policies under changing conditions. This is a small empirical investigation of selected framework ideas, not a complete implementation or evaluation of every part of the proposed framework.
+R4 uses `gemini-2.5-flash` through the Google GenAI SDK when `R4_EXECUTION_MODE = "live_if_configured"`, the router selects R4, a key is available, and the per-episode call cap permits a request. The default cap in the benchmark is one live call per episode. Set the mode to `"deterministic"` for an API-free run.
 
-### Policies compared
+The structured response is validated with the Pydantic `R4DeliberationOutput` schema. Its steering adjustment is bounded to `[-0.45, 0.45]` radians. API attempts, successful responses, failures, reported tokens, and available latency measurements are tracked separately. A failed or capped request uses the local rule-based fallback; fallback is local computation, not a claim of zero computational cost.
 
-- **B0 — Reactive:** fixed reactive navigation.
-- **B1 — Fixed pipeline:** a fixed reasoning pipeline.
-- **B2 — Act/Think budget baseline:** a resource-aware baseline that allocates between acting and deeper reasoning under a budget.
-- **B3 — Full reasoning stack:** a policy that invokes the broader local reasoning stack.
-- **Adaptive multi-regime:** the adaptive policy that composes reasoning capabilities based on the current situation and available budget.
+The orchestration budget uses fixed abstract units:
 
-### Scenarios
+| Resource | Budget units |
+|---|---:|
+| R0 reflexive control | 0.00 |
+| R1 safety shield | Always active; no separate budget charge |
+| R2 symbolic social rules | 0.16 |
+| R2 case-memory retrieval | 0.10 |
+| R3 counterfactual planning | 1.00 |
+| R4 foundation-model deliberation | 2.50 |
+| Portfolio critic | 0.16 |
 
-1. **Nominal:** cooperative or ordinary navigation conditions.
-2. **Intent shift:** human behaviour changes during an episode.
-3. **Instruction/norm change:** mission instructions or social requirements change mid-task.
-4. **Resource shock:** the available reasoning budget or resource conditions change.
+These units are design choices for comparing allocation policies. They are not FLOPs, GPU-seconds, wall-clock time, monetary cost, or measured model-inference cost. The code also records local step and episode timings; these timings do not represent Gemini inference latency when no live call is made.
 
-### Metrics
+## Pilot benchmark
 
-The experiments record task success, collisions, social-constraint violations, mission progress, minimum clearance, episode runtime, reasoning-resource use, and decision traces. Social-constraint violations are simulation measures; they should not be treated as a substitute for human evaluation of social appropriateness.
+The committed pilot outputs were generated by executing the notebook in cell order. The result table below is read from `results/notebook_pilot/benchmark_5seed.csv`, with episode-level records in `episodes_5seed.csv`.
 
-## 5. Preliminary results
+- **Environment:** `synthetic_social_2d_v2`
+- **Scenarios:** 4 — nominal, intent shift, instruction/norm change, and resource shock
+- **Policies:** 5 — B0 reactive, B1 fixed pipeline, B2 act-think-budget, B3 full reasoning stack, and adaptive multi-regime
+- **Seeds:** 5 paired seeds — 42–46
+- **Main benchmark:** 100 episodes (4 scenarios × 5 policies × 5 seeds)
+- **R1 shield ablation:** 40 episodes (2 scenarios × 2 policies × 2 shield settings × 5 seeds)
 
-The current comparison contains **five paired seeds per scenario**. The table reports the mean difference between the adaptive multi-regime policy and the reactive baseline (`adaptive − reactive`).
+The values below are means over five seeds for each scenario-policy pair. `progress_m_mean` is mean mission-goal-distance reduction in metres; `soc_viol_mean` is mean social-violation steps per episode; `min_clr_mean` is minimum clearance in metres; `budget_left_mean` is remaining abstract reasoning-budget units.
 
-| Scenario | Social violations (mean difference) | Minimum clearance (mean difference) | Episode runtime (mean difference) |
-|---|---:|---:|---:|
-| Nominal | −5.0 | +0.239 m | +572 ms |
-| Intent shift | −3.8 | +0.386 m | +317 ms |
-| Instruction/norm change | −0.2 | +0.069 m | +342 ms |
-| Resource shock | −6.0 | +0.220 m | −44 ms |
+| Scenario | Policy | Success mean | Collision mean | Progress (m) | Social-violation steps | Min. clearance (m) | Budget remaining |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Nominal | `B0_reactive` | 1.000 | 0.000 | 10.597 | 6.400 | 0.586 | 40.000 |
+| Nominal | `B1_fixed_pipeline` | 1.000 | 0.000 | 10.641 | 0.600 | 0.845 | 0.080 |
+| Nominal | `B2_act_think_budget` | 1.000 | 0.000 | 10.641 | 0.600 | 0.845 | 0.080 |
+| Nominal | `B3_full_reasoning_stack` | 1.000 | 0.000 | 10.600 | 2.600 | 0.716 | 0.000 |
+| Nominal | `adaptive_multi_regime` | 1.000 | 0.000 | 10.565 | 1.400 | 0.825 | 0.000 |
+| Intent shift | `B0_reactive` | 1.000 | 0.000 | 10.653 | 3.800 | 0.598 | 40.000 |
+| Intent shift | `B1_fixed_pipeline` | 1.000 | 0.000 | 10.613 | 0.000 | 0.862 | 0.080 |
+| Intent shift | `B2_act_think_budget` | 1.000 | 0.000 | 10.613 | 0.000 | 0.862 | 7.264 |
+| Intent shift | `B3_full_reasoning_stack` | 1.000 | 0.000 | 10.619 | 2.600 | 0.671 | 0.000 |
+| Intent shift | `adaptive_multi_regime` | 1.000 | 0.000 | 10.670 | 0.000 | 0.984 | 0.008 |
+| Instruction / norm change | `B0_reactive` | 1.000 | 0.000 | 9.855 | 2.800 | 0.293 | 40.000 |
+| Instruction / norm change | `B1_fixed_pipeline` | 1.000 | 0.000 | 9.803 | 3.400 | 0.363 | 0.864 |
+| Instruction / norm change | `B2_act_think_budget` | 1.000 | 0.000 | 9.940 | 2.600 | 0.426 | 0.096 |
+| Instruction / norm change | `B3_full_reasoning_stack` | 0.800 | 0.000 | 9.986 | 4.800 | 0.289 | 0.000 |
+| Instruction / norm change | `adaptive_multi_regime` | 1.000 | 0.000 | 9.847 | 2.600 | 0.362 | 0.000 |
+| Resource shock | `B0_reactive` | 1.000 | 0.000 | 10.634 | 7.000 | 0.553 | 14.000 |
+| Resource shock | `B1_fixed_pipeline` | 1.000 | 0.000 | 10.668 | 4.000 | 0.671 | 0.160 |
+| Resource shock | `B2_act_think_budget` | 1.000 | 0.000 | 10.662 | 3.400 | 0.687 | 0.160 |
+| Resource shock | `B3_full_reasoning_stack` | 0.800 | 0.000 | 10.472 | 6.600 | 0.561 | 0.000 |
+| Resource shock | `adaptive_multi_regime` | 1.000 | 0.000 | 10.576 | 1.000 | 0.772 | 0.000 |
 
-Across these five-seed comparisons, the adaptive policy had fewer social violations and greater minimum clearance on average in all four scenarios. The size of the difference varied substantially: the reduction in social violations was especially visible in the nominal and resource-shock scenarios, while the difference was small under instruction/norm change.
+### Reading the pilot results
 
-The runtime results show a trade-off. The adaptive policy took longer on average in three scenarios and was slightly faster in the resource-shock scenario. The current table also shows no paired mean difference in success or collision outcomes between the adaptive and reactive policies. This does **not** establish that either policy has a high absolute success rate or a low absolute collision rate; those raw rates must be reported alongside the differences.
+All five policies completed the goal without collision in the five-seed pilot for the nominal and intent-shift scenarios. Under instruction/norm change and resource shock, `B3_full_reasoning_stack` had a mean success rate of 0.80; the other four policies had 1.00. The adaptive policy recorded fewer social-violation steps than B0 in the nominal, intent-shift, and resource-shock scenarios, while the difference was small under instruction/norm change. Minimum clearance and budget use vary by scenario and policy; the table should be read as a descriptive comparison, not as evidence that one policy is uniformly better.
 
-The intent-shift trajectory example provides a visual illustration of the clearance difference for one seed. It is an example, not a substitute for the multi-seed aggregate results.
+Five seeds provide descriptive pilot evidence only. The results are not confirmatory statistical evidence, and no claim of statistical significance is made. The social-clearance measure is a simulated proxy, not a human assessment of social appropriateness. The risk estimate depends on the prototype's motion and uncertainty assumptions and is not a calibrated collision probability or formal safety guarantee.
 
-These findings are preliminary. Five seeds are not enough to establish robust performance or statistical significance, and the synthetic environment does not establish performance in a physical robot or a standard external social-navigation benchmark. The results are useful as an initial check of the design and as a guide to what should be tested next.
+### Which code produced these results?
 
-## 6. Current research questions and next steps
+The committed pilot CSVs in `results/notebook_pilot/` were exported from the notebook execution, using the notebook source pinned at commit `78480a8bef8454472271b1710d52e48cba6b8da9`. They were **not** generated by `experiments/run_benchmark.py`. The repository runner is a separate implementation path and writes its outputs under `results/metrics/`. Notebook/runner parity has not been established, so the two output sets should not be treated as interchangeable.
 
-The empirical study raises several questions that guide the next iteration:
+The recorded notebook run had no API key available and made no live Gemini API calls. R4 requests therefore used the local fallback path; the pilot table does not measure actual Gemini inference latency, token use, or cost. A separate Colab run, not included in the committed pilot results, encountered a Gemini `ClientError` and then used the local fallback.
 
-1. **When does adaptive delegation help?** Expand the scenario and seed coverage to understand why the gains differ between nominal, intent-shift, instruction-change, and resource-shock conditions.
-2. **What is the resource trade-off?** Measure reasoning invocations, cumulative and percentile latency, and compute or token use where applicable. Compare policies under matched budgets and examine performance across different budget levels.
-3. **Which capabilities contribute?** Run ablations that remove or disable individual reasoning capabilities and the adaptive orchestration mechanism.
-4. **Are the safety measures consistent?** Audit the relationship between minimum-clearance measurements, estimated risk, and constraint violations. Keep heuristic risk scores distinct from calibrated collision probabilities.
-5. **How should the orchestrator adapt?** Investigate learning from demonstrations and observed behaviour, alongside symbolic rules and interpretable concept-based arbitration.
-6. **How well does the framework transfer?** Evaluate suitable existing social-navigation environments through adapters before making claims about multi-simulator support. Human assessment will be needed for claims about perceived social appropriateness.
+## Evaluation measures
 
-The longer-term direction is to study the framework as a systems and decision-architecture question: how to coordinate fast control, symbolic constraints, social-context estimation, counterfactual planning, and deliberative reasoning under changing mission and resource conditions.
+The pilot records the following measures:
 
-## 7. Repository structure
+- **Task performance:** goal success (reaching the goal zone within 0.85 m without collision), mission-goal-distance reduction, path efficiency, and episode length.
+- **Simulated safety/social proxies:** collision flag, minimum clearance, social-violation steps (human clearance below 0.75 m, including swept-segment checks), R1 overrides, and trace consistency.
+- **Reasoning resources:** abstract budget spent/remaining and activation counts for optional reasoning components.
+- **Runtime diagnostics:** local per-step p50/p95 and episode runtime. API-attempt and successful-call latency fields are recorded separately when live calls occur; they are unavailable as model-inference measurements in the committed no-key run.
 
-```text
-.
-├── configs/
-│   └── default_experiment.yaml
-├── experiments/
-│   ├── plot_results.py
-│   └── run_benchmark.py
-├── results/
-│   └── metrics/
-├── src/
-│   ├── __init__.py
-│   ├── arbiter.py
-│   ├── baselines.py
-│   ├── environment.py
-│   ├── regimes.py
-│   └── state.py
-├── README.md
-└── requirements.txt
+## Reproduce
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
 ```
 
-- `configs/default_experiment.yaml` contains the experiment configuration.
-- `src/state.py` defines the state representations shared by the system.
-- `src/environment.py` contains the simulation environment and scenario dynamics.
-- `src/regimes.py` contains the navigation and reasoning capabilities.
-- `src/arbiter.py` coordinates capability selection and decision-making.
-- `src/baselines.py` contains the comparison policies.
-- `experiments/run_benchmark.py` runs the experiments.
-- `experiments/plot_results.py` generates result visualisations.
-- `results/metrics/` stores experiment metrics.
+Run the repository implementation:
 
-## References
+```bash
+python experiments/run_benchmark.py
+python experiments/plot_results.py
+```
 
-The related-work discussion is informed by the following papers and research directions. They are starting points for the comparison, not evidence that the proposed combination is novel by itself.
+This runs the extracted repository implementation and writes its outputs under `results/metrics/`, `results/ablations/`, `results/traces/`, and `results/trajectories/`. It does not recreate the notebook pilot files under `results/notebook_pilot/` by definition; use the notebook to rerun that benchmark source. Configure Gemini credentials through an environment variable or Colab Secret when testing live R4. Never commit API keys.
 
-- **RARRL:** [arXiv paper](https://arxiv.org/html/2603.16673v5)
-- **PAD — Perception–Awareness–Decision: Socially-Aware Robot Navigation and Interaction:** [paper](http://www.iri.upc.edu/files/scidoc/3125-Perception%E2%80%93Awareness%E2%80%93Decision:-Socially-Aware-Robot-Navigation-and-Interaction.pdf)
-- **SocialNav (CVPR 2026):** [CVF paper](https://openaccess.thecvf.com/content/CVPR2026/papers/Chen_SocialNav_Training_Human-Inspired_Foundation_Model_for_Socially-Aware_Embodied_Navigation_CVPR_2026_paper.pdf)
-- **Embodied-R1:** [ICLR paper](https://proceedings.iclr.cc/paper_files/paper/2026/hash/0f7ad318868d228b980b13cf827e85f4-Abstract-Conference.html)
-- **SocialGym 2.0:** [AAAI paper](https://dl.acm.org/doi/10.1609/aaai.v38i21.30562)
-- **SocNavBench:** [paper](https://dl.acm.org/doi/10.1145/3476413)
+## Future work
+
+1. **Test in an established social-navigation benchmark.** First check whether the simulator supports the scenarios and interfaces needed for this project, then evaluate the system in that environment.
+2. **Test in situations the system has not seen before.** Study how it performs in new layouts, with different human behaviours, and when mission instructions change.
+3. **Measure the actual cost of reasoning.** Compare the costs estimated by the system with the time and token usage of real reasoning calls.
+4. **Test when reasoning is delayed or unavailable.** Check how the system responds when a reasoning module is slow or cannot be reached, and whether its safety checks continue to work as expected.
+5. **Evaluate with people and, later, a physical robot.** Study whether people consider the robot's navigation socially appropriate before moving towards real-world testing.
+
+## Repository structure
+
+```text
+configs/default_experiment.yaml
+experiments/run_benchmark.py
+experiments/plot_results.py
+notebooks/SocialNavR1_Final.ipynb
+results/notebook_pilot/       # committed notebook-generated pilot data
+results/metrics/              # output location for the repository runner
+results/ablations/
+results/traces/
+results/trajectories/
+results/plots/
+src/{state,environment,regimes,arbiter,baselines}.py
+README.md
+requirements.txt
+```
