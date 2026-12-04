@@ -10,7 +10,9 @@ The work began as a broader research idea about coordinating social navigation, 
 
 The Ver2 pilot evaluates a narrower question in a synthetic 2D testbed. It does not establish real-world safety, human-judged social appropriateness, or actual foundation-model inference cost.
 
-For a detailed account of the implemented components, experimental evidence, limitations, and scope for further investigation, see the [Evidence Audit and Scope](docs/audit-and-scope.md).
+For an overview of the implementation, evidence, and research limitations, see the [Evidence Audit and Scope](docs/audit-and-scope.md).
+
+For the experimental methodology, implementation details, complete results, and ablation analysis, see the [Detailed Ver2 Pilot Report](docs/ver2-pilot-report.md).
 
 **Current status:** research prototype; synthetic 2D pilot; descriptive results (five seeds); not validated on human trajectories, an external social-navigation simulator, or a physical robot.
 
