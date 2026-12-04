@@ -20,17 +20,30 @@ The R2 learner in this notebook is trained on synthetic demonstration examples g
 - **R1 shield ablation:** 40 episodes (2 scenarios × 2 policies × 2 shield settings × 5 seeds)
 - **Maximum episode length:** 36 steps
 
+### Scenario construction and validity limits
+
+The synthetic adapter is a controlled software testbed, but its scenarios are simpler than the research requirements:
+
+- The robot starts at `(0, 0)`. Its default goal is `(8, 8)`; in the instruction/norm-change scenario the goal changes to `(8.5, 6.5)`. At 36 steps of 0.25 seconds, an episode lasts at most 9 simulated seconds.
+- The environment contains one scripted human in nominal, intent-shift and resource-shock episodes, and two in instruction/norm-change episodes. Human paths are functions of simulation time, not of the robot's actions or position. The intent-shift path changes its scripted velocity at 2.2 seconds, but the human does not react to the robot.
+- Seeds perturb the scripted scene: human position offsets use a standard deviation of 0.12 m per axis, human velocity offsets 0.04 m/s per axis, and obstacle offsets 0.08 m per axis. The adapter does not add fresh measurement noise to each observed human position or velocity. The uncertainty fields instead feed the R1 evaluator's Gaussian prediction sampling.
+- At 2.0 seconds in instruction/norm change, the adapter directly updates the goal, urgency, instruction revision and restricted-zone fields in `MissionState`. Every policy, including B0, receives that updated state. The restricted zone is also treated as a collision constraint by the adapter; this scenario therefore does not isolate R4's ability to infer a hidden instruction or norm change.
+- The resource-shock flag is true from the start of the episode and the initial budget is set to 14 rather than 40. There is no mid-episode budget change, increase in reasoning cost, or simulated latency shock.
+- R4 is called synchronously inside the decision step. The notebook measures wall-clock duration around the call, but does not add that duration to simulation time or model the robot waiting/moving during inference. R4 contributes a bounded heading proposal and regime hint; this pilot does not test latency-aware physical control.
+
+These choices make the pilot useful for checking software integration and comparing policies inside one repeatable toy environment. They do not yet test closed-loop human-robot interaction or the full scenario suite in the research reference.
+
 ### Policies
 
 | Policy | Description |
 |---|---|
 | B0 — Reactive | Fixed reactive navigation. |
 | B1 — Fixed pipeline | Fixed local planning pipeline. |
-| B2 — Project-defined Act/Think budget | A heuristic baseline that switches between reactive action and deeper reasoning according to ambiguity and remaining budget. This is a project-defined comparator, not a reproduction of RARRL. |
+| B2 — Project-defined Act/Think budget | A role-and-budget heuristic that selects among fast action, symbolic reasoning, local planning, and R4-guided planning using mission recency, human proximity, ambiguity, risk, remaining budget and the resource-shock flag. It is inspired by resource-aware orchestration, not a reproduction of RARRL. |
 | B3 — Full reasoning stack | Requests the local symbolic, retrieval, planning, critic and R4 stack while budget and the per-episode call cap permit. It is budget-capped, not an always-live LLM baseline. |
 | Adaptive multi-regime | Composes reasoning capabilities according to the current situation and available budget. |
 
-B2 uses the notebook's own heuristic: it requests R4-guided planning when the human-behaviour estimate is ambiguous, the remaining budget is above its threshold, and there is no resource shock; otherwise it uses the reactive path. This is inspired by the broader act-versus-reason allocation problem, but it should not be described as an implementation or replication of RARRL.
+**Important implementation detail:** the notebook first defines a simpler B2 branch that requests R4 for an ambiguous estimate when more than 25 budget units remain and there is no resource shock. However, the later portfolio cell replaces that `step_policy` method before the benchmark runs. The committed benchmark therefore uses the portfolio version, not the earlier branch described in the original report. In the active benchmark policy, B2 selects R4 + R3 + the critic when a mission change is recent, at least 4 budget units remain, and no resource shock is flagged. Otherwise, it selects symbolic reasoning + R3 + the critic when a human is nearby, the estimate is ambiguous, or base risk exceeds the configured threshold (with at least 1 budget unit); symbolic reasoning alone when a human is nearby and at least 0.15 units remain; or the fast action/conservation path. This is a project-defined role-and-budget comparator, not a faithful RARRL implementation. In the exported aggregate table, B2 and B1 have identical reported means in the nominal and intent-shift scenarios.
 
 ## Metrics
 
@@ -106,7 +119,7 @@ The notebook compares B0 and the adaptive policy with the R1 shield enabled and 
 | `instruction_norm_change` | Adaptive | Off | 1.000 | 0.000 | 0.3326 | 2.800 | 0.0 |
 | `instruction_norm_change` | Adaptive | On | 1.000 | 0.000 | 0.3616 | 2.600 | 1.0 |
 
-In these two tested scenarios, disabling the shield was associated with collisions for the reactive baseline, while the adaptive policy had no collisions in either shield condition. This is a small, scenario-specific ablation with five seeds; it is not evidence that the adaptive policy can replace an independent safety layer.
+In these two tested scenarios, disabling the shield was associated with collisions for the reactive baseline. For the adaptive policy, success remained 1.000 and collision mean remained 0.000 with the shield both off and on. Its mean override count was 0.0 in intent shift and 0.0 with the shield off / 1.0 with it on in instruction/norm change. Thus, the shield rarely intervened for the adaptive policy in this ablation, and the on/off comparison did not expose a difference in its success or collision outcomes. It is inaccurate to say the adaptive shield never activated, but the evidence that the adaptive policy depended on the shield is weak. This is a two-scenario, five-seed ablation, not evidence that the adaptive policy can replace an independent safety layer.
 
 ## Reasoning resources and Gemini accounting
 
@@ -115,6 +128,8 @@ The notebook uses `gemini-2.5-flash` through the Google GenAI SDK for optional R
 The structured output is validated with the Pydantic `R4DeliberationOutput` schema. Its steering adjustment is bounded to `[-0.45, 0.45]` radians. The model output is a proposal, not a safety authority: the local planner and R1 shield retain control over the final action.
 
 Gemini API calls were used during development across multiple Colab notebook iterations. No cumulative project-wide call total is reported. For the specific committed 100-episode pilot export, the episode-level records report zero live API calls, zero API failures, and zero reported tokens. R4 deliberation requests in that export therefore did not amount to live Gemini requests. This distinction matters: Gemini was exercised during development, but the committed five-seed aggregate does not measure live Gemini inference latency, token use, or monetary cost.
+
+The notebook's call wrapper records wall-clock duration for R4, including attempted and successful live calls when present. That duration is not fed back into the environment's fixed 0.25-second simulation clock, and the robot is not simulated as waiting or taking a safe action during the call. The committed export is therefore a fallback-only pilot for R4 behavior; it does not establish the effect of live Gemini outputs. The committed artifacts do not contain a controlled paired live-Gemini-versus-deterministic comparison, so any claim that those runs produced identical aggregates cannot be verified from this export.
 
 The orchestration budget uses fixed abstract units:
 
@@ -129,6 +144,15 @@ The orchestration budget uses fixed abstract units:
 | Portfolio critic | 0.16 |
 
 These values are allocation weights defined by the prototype. They are not FLOPs, GPU-seconds, wall-clock time, monetary cost, or measured inference cost. Local runtime measurements and live API latency/token measurements are distinct from these budget units. A local fallback is still computation; it should not be described as zero computational cost.
+
+## Hypothesis-level status and additional audit limits
+
+- **H1 — Adaptation: preliminary signal only.** The adaptive policy improves selected simulated social-clearance proxies relative to B0 in the reported table, but success is at ceiling in most conditions, human paths do not react to the robot, and the instruction change is directly exposed to every policy. Mission-goal-distance reduction is reported, but time-to-goal and recovery time after a disruption are not. The present pilot does not provide a strong test of adaptation to interactive human behavior or establish an overall mission-performance improvement.
+- **H2 — Resource trade-off: not tested.** B3 requests the full reasoning stack but is constrained by the abstract budget and a one-live-call-per-episode cap. The committed pilot export made no live Gemini calls; the resource-shock scenario only lowers the initial abstract budget. There is no simulated inference delay, and no pre-defined acceptable success/safety bounds are reported for a comparison against an always-deliberative live-R4 baseline.
+- **H3 — Safety layer: partial, narrow evidence.** The ablation is limited to two scenarios and five seeds. It shows a marked shield-on/off difference for B0, but the adaptive policy had no collision or success difference between shield settings and only rare overrides. This does not establish the shield's effect across the scenario suite or prove a general safety guarantee.
+- **Decision-trace audit:** `trace_consistent` checks whether the commanded speed exceeds the configured limit when the shield is enabled and whether an override is logged when the shield is disabled. It does not re-evaluate the recorded orchestration predicates against the state, replay the selected policy, or establish that the rationale faithfully explains the action. Treat the traces as diagnostic logs, not a validated causal audit.
+- **Statistical scope:** five seeds are descriptive. The committed aggregate report gives means, not confidence intervals; it is insufficient for confirmatory statistical claims.
+- **External validation:** no external social-navigation simulator is implemented or evaluated in this pilot.
 
 ## Provenance and reproduction
 
