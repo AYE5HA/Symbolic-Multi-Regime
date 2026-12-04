@@ -16,7 +16,7 @@ A robot therefore needs to decide more than whether to move reactively or invoke
 
 This is the broader research direction. The Ver2 prototype evaluates a narrower question, described in Section 4.
 
-**Project versions:** The code on `main` is the original modular implementation and serves as the Ver1 baseline. The `ver1` branch preserves that baseline as a named version. The `ver2-notebook` branch contains the later notebook-led prototype and its pilot results. The [Ver2 branch](https://github.com/AYE5HA/Symbolic-Multi-Regime/tree/ver2-notebook) and its [detailed README](https://github.com/AYE5HA/Symbolic-Multi-Regime/blob/ver2-notebook/README.md) are linked separately so that the proposed framework, the Ver1 code, and the Ver2 evaluation are not confused.
+**Project versions:** The code on `main` is the original modular implementation and serves as the Ver1 baseline. The `ver1` branch preserves that baseline as a named version. The `ver2-notebook` branch contains the later notebook-led prototype and its pilot results. The [Ver2 branch](https://github.com/AYE5HA/Symbolic-Multi-Regime/tree/ver2-notebook) and [pinned notebook](https://github.com/AYE5HA/Symbolic-Multi-Regime/blob/78480a8bef8454472271b1710d52e48cba6b8da9/notebooks/SocialNavR1_Final.ipynb) are linked separately so that the proposed framework, the Ver1 code, and the Ver2 evaluation are not confused.
 
 ## 2. How the research idea developed
 
