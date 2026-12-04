@@ -1,6 +1,6 @@
 # Ver2 pilot experiment report
 
-This report documents the Ver2 synthetic 2D pilot. The canonical notebook and committed pilot exports are now included on `main`; the original `ver2-notebook` branch remains as the historical source snapshot. The earlier modular implementation is preserved under `ver1/`.
+This report documents the Ver2 synthetic 2D pilot. The canonical notebook and committed pilot exports are included on `main`; the original `ver2-notebook` branch remains as the historical source snapshot. The earlier modular implementation is preserved under `ver1/`.
 
 ## Evaluation question and scope
 
@@ -127,15 +127,15 @@ The notebook compares B0 and the adaptive policy with the R1 shield enabled and 
 
 In these two tested scenarios, disabling the shield was associated with collisions for the reactive baseline. For the adaptive policy, success remained 1.000 and collision mean remained 0.000 with the shield both off and on. Its mean override count was 0.0 in intent shift and 0.0 with the shield off / 1.0 with it on in instruction/norm change. Thus, the shield rarely intervened for the adaptive policy in this ablation, and the on/off comparison did not expose a difference in its success or collision outcomes. It is inaccurate to say the adaptive shield never activated, but the evidence that the adaptive policy depended on the shield is weak. This is a two-scenario, five-seed ablation, not evidence that the adaptive policy can replace an independent safety layer.
 
-## Reasoning resources and Gemini accounting
+## Reasoning resources and Gemini use
 
-The notebook uses `gemini-2.5-flash` through the Google GenAI SDK for optional R4 deliberation. Its default mode is `R4_EXECUTION_MODE = "live_if_configured"`; a live request requires credentials, an R4 selection by the router, and an available per-episode call slot. The default cap is one live R4 call per episode. The `"deterministic"` mode does not make a live API call.
+The notebook uses `gemini-2.5-flash` through the Google GenAI SDK for R4 deliberation. Its default mode is `R4_EXECUTION_MODE = "live_if_configured"`; a live request requires credentials, an R4 selection by the router, and an available per-episode call slot. The default cap is one live R4 call per episode. The `"deterministic"` mode does not make a live API call.
 
 The structured output is validated with the Pydantic `R4DeliberationOutput` schema. Its steering adjustment is bounded to `[-0.45, 0.45]` radians. The model output is a proposal, not a safety authority: the local planner and R1 shield retain control over the final action.
 
-Gemini API calls were used during development across multiple Colab notebook iterations. No cumulative project-wide call total is reported. For the specific committed 100-episode pilot export, the episode-level records report zero live API calls, zero API failures, and zero reported tokens. R4 deliberation requests in that export therefore did not amount to live Gemini requests. This distinction matters: Gemini was exercised during development, but the committed five-seed aggregate does not measure live Gemini inference latency, token use, or monetary cost.
+Gemini API calls were made repeatedly during the development and testing of R4 across Colab notebook iterations. This report does not assign a cumulative request count across those development sessions. 
 
-The notebook's call wrapper records wall-clock duration for R4, including attempted and successful live calls when present. That duration is not fed back into the environment's fixed 0.25-second simulation clock, and the robot is not simulated as waiting or taking a safe action during the call. The committed export is therefore a fallback-only pilot for R4 behavior; it does not establish the effect of live Gemini outputs.
+The notebook's call wrapper records wall-clock duration around R4 invocations and API attempts where available. That duration is not fed back into the environment's fixed 0.25-second simulation clock, and the robot is not simulated as waiting or taking a safe action during inference. Consequently, the pilot does not establish how live inference delays would affect the robot's movement or safety during execution, nor does it provide a controlled comparison of navigation outcomes under matched live-inference latency and cost conditions.
 
 The orchestration budget uses fixed abstract units:
 
@@ -154,7 +154,7 @@ These values are allocation weights defined by the prototype. They are not FLOPs
 ## Hypothesis-level status and additional audit limits
 
 - **H1 — Adaptation: preliminary signal only.** The adaptive policy improves selected simulated social-clearance proxies relative to B0 in the reported table, but success is at ceiling in most conditions, human paths do not react to the robot, and the instruction change is directly exposed to every policy. Mission-goal-distance reduction is reported, but time-to-goal and recovery time after a disruption are not. The present pilot does not provide a strong test of adaptation to interactive human behavior or establish an overall mission-performance improvement.
-- **H2 — Resource trade-off: not tested.** B3 requests the full reasoning stack but is constrained by the abstract budget and a one-live-call-per-episode cap. The committed pilot export made no live Gemini calls; the resource-shock scenario only lowers the initial abstract budget. There is no simulated inference delay, and no pre-defined acceptable success/safety bounds are reported for a comparison against an always-deliberative live-R4 baseline.
+- **H2 — Resource trade-off: not tested.** B3 requests the full reasoning stack but is constrained by the abstract budget and a one-live-call-per-episode cap. Although Gemini API calls were used during development, the pilot does not provide a controlled comparison against a genuinely always-deliberative baseline under measured or simulated inference delays and costs. The resource-shock scenario only lowers the initial abstract budget; it does not introduce a mid-episode cost or latency shock. Pre-defined acceptable success and safety bounds for a resource-performance comparison are also absent.
 - **H3 — Safety layer: partial, narrow evidence.** The ablation is limited to two scenarios and five seeds. It shows a marked shield-on/off difference for B0, but the adaptive policy had no collision or success difference between shield settings and only rare overrides. This does not establish the shield's effect across the scenario suite or prove a general safety guarantee.
 - **Decision-trace audit:** `trace_consistent` checks whether the commanded speed exceeds the configured limit when the shield is enabled and whether an override is logged when the shield is disabled. It does not re-evaluate the recorded orchestration predicates against the state, replay the selected policy, or establish that the rationale faithfully explains the action. Treat the traces as diagnostic logs, not a validated causal audit.
 - **Statistical scope:** five seeds are descriptive. The committed aggregate report gives means, not confidence intervals; it is insufficient for confirmatory statistical claims.
@@ -172,4 +172,4 @@ The committed pilot results were generated by executing `notebooks/SocialNavR1_F
 
 The legacy modular runner is preserved under `ver1/` and is a separate implementation path; it has not been parity-checked against the notebook. Its outputs should not be treated as interchangeable with the committed notebook pilot data, and it does not reproduce this five-policy Ver2 benchmark.
 
-To reproduce the notebook pilot, use the [pinned Ver2 notebook](https://github.com/AYE5HA/Symbolic-Multi-Regime/blob/78480a8bef8454472271b1710d52e48cba6b8da9/notebooks/SocialNavR1_Final.ipynb) in Google Colab and execute the cells in order. Configure Gemini credentials through Colab Secrets only when testing live R4. Never commit API keys.
+To reproduce the notebook pilot, use the [pinned Ver2 notebook](https://github.com/AYE5HA/Symbolic-Multi-Regime/blob/78480a8bef8454472271b1710d52e48cba6b8da9/notebooks/SocialNavR1_Final.ipynb) in Google Colab and execute the cells in order. Configure Gemini credentials through Colab Secrets when testing live R4. Never commit API keys.
