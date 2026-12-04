@@ -23,6 +23,12 @@ This document separates what the current prototype demonstrates from what the br
 | Statistics | Five paired seeds, aggregate means and paired descriptive differences. | Confirmatory inference. The pilot does not report confidence intervals or a power-based run count. |
 | External evaluation | Adapter interface and a synthetic adapter. | A verified SocNavBench, SocialGym 2.0, or physical-robot evaluation. |
 
+### Representative episode visualization
+
+![Robot trajectories and minimum-clearance profiles for the intent-shift scenario, seed 42](figures/snr1-1.png)
+
+*Figure 1. Robot trajectories (left) and minimum human clearance over simulation steps (right) for the intent-shift scenario, seed 42. The dashed line marks the physical-contact boundary at 0 m. This is an illustrative single-seed episode, not an aggregate comparison across the five seeds.*
+
 ### Hypothesis verdict at this stage
 
 - **H1 - inconclusive:** some simulated social-clearance differences are encouraging, but the scenario design is too scripted and success is mostly at ceiling.

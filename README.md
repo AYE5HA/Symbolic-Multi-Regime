@@ -90,7 +90,7 @@ The committed five-seed export was executed in a Python 3.13.5 notebook environm
 ```text
 .
 ├── docs/
-│   ├── audit-and-roadmap.md
+│   ├── audit-and-scope.md
 │   ├── figures/pilot-outcomes.svg
 │   └── ver2-pilot-report.md
 ├── notebooks/
