@@ -18,7 +18,7 @@ For the experiment findings and links to the underlying data, see the [Results o
 
 **Current status:** research prototype; synthetic 2D pilot; five paired seeds; no evaluation in an external social-navigation benchmark or on a physical robot.
 
-## 2. Research context
+## 2. How the research idea developed
 
 The project draws on research in resource-aware reasoning, socially aware navigation, and embodied reasoning:
 
@@ -31,6 +31,8 @@ The project draws on research in resource-aware reasoning, socially aware naviga
 Reading these directions together led to the central question: **how should a robot allocate reasoning and control capabilities when human behaviour, social context, mission demands, and available resources change?**
 
 These works inform the research direction; they do not establish the novelty of the proposed combination.
+
+Across these lines of work, a shared tension stands out: social navigation needs context-sensitive reasoning, but costly reasoning should not be invoked automatically. This led to the question of how a robot can combine fast control, social-context information, planning, and higher-level reasoning as the situation changes.
 
 ## 3. Proposed framework
 
