@@ -74,9 +74,9 @@ The current results are preliminary:
 
 Five seeds provide descriptive evidence only. Social-clearance measurements are simulated proximity proxies, not human evaluations. The report contains full tables, B3 episode-level failure details, API accounting, metric definitions and pinned provenance.
 
-**Hypothesis status in the current Ver2 pilot:** H1 is inconclusive; H2 is not established by the canonical pilot; H3 has preliminary, narrow evidence only. An earlier, separate four-policy exploratory run did use live Gemini (185 API attempts, 36 successful structured responses and 9,176 reported tokens), but it was not a controlled live-versus-fallback resource study. These are evidence-status labels, not conclusions about whether the research hypotheses are true.
+**Hypothesis status in the current Ver2 pilot:** H1 is inconclusive; H2 has partial experimental evidence, but remains unestablished; H3 has preliminary, narrow evidence only. An earlier, separate four-policy exploratory run did use live Gemini (185 API attempts, 36 successful structured responses and 9,176 reported tokens), but it was not a controlled live-versus-fallback resource study. These are evidence-status labels, not conclusions about whether the research hypotheses are true.
 
-The earlier live-Gemini experiment is documented separately in [Live Gemini development test](docs/live-gemini-development-test.md), with its saved per-scenario counters in [the API-usage summary](results/live_gemini_exploratory/benchmark_api_usage_5seed.csv). The later 100-episode export remains a fallback-only run; its zero live-call counters apply only to that export.
+The earlier live-Gemini experiment is documented separately in [Live Gemini development test](docs/live-gemini-development-test.md). Its [executed notebook with saved Colab outputs](notebooks/archive/SocialNavR1_live_gemini_exploratory.ipynb) and [per-scenario API-usage summary](results/live_gemini_exploratory/benchmark_api_usage_5seed.csv) are retained. The later 100-episode export remains a fallback-only run; its zero live-call counters apply only to that export.
 
 ## Reproducing the committed pilot
 
@@ -97,7 +97,9 @@ The committed five-seed export was executed in a Python 3.13.5 notebook environm
 │   ├── figures/pilot-outcomes.svg
 │   └── ver2-pilot-report.md
 ├── notebooks/
-│   └── SocialNavR1_Final.ipynb
+│   ├── SocialNavR1_Final.ipynb
+│   └── archive/
+│       └── SocialNavR1_live_gemini_exploratory.ipynb
 ├── results/
 │   └── notebook_pilot/
 │       ├── README.md
