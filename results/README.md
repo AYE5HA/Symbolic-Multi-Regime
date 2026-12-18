@@ -15,6 +15,10 @@ The later Ver2 pilot is the five-policy comparison. The earlier experiment provi
 
 **Setup:** four scenarios, five policies, and five paired seeds (42–46). The main benchmark contains 100 episodes. A separate 40-episode R1 shield ablation covers two scenarios, two policies, and two shield settings.
 
+![Ver2 pilot results across four scenarios](../docs/figures/pilot-outcomes.svg)
+
+*Figure 1. Success and simulated social-clearance outcomes for the five policies. Means are based on five paired seeds; the 100-episode export uses the local fallback rather than live Gemini calls.*
+
 The table below compares the adaptive policy with the reactive baseline (B0). Each value is averaged over five seeds.
 
 | Scenario | Success (B0 → Adaptive) | Collisions (B0 → Adaptive) | Social-violation steps per episode (B0 → Adaptive) | Minimum clearance in metres (B0 → Adaptive) |
