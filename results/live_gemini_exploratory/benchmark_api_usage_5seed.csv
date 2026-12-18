@@ -1,0 +1,17 @@
+scenario,policy,episodes,r4_api_attempts,successful_structured_responses,reported_tokens
+instruction_norm_change,B0_reactive,5,0,0,0
+instruction_norm_change,B1_fixed_pipeline,5,0,0,0
+instruction_norm_change,B2_act_think_budget,5,24,8,2391
+instruction_norm_change,adaptive_multi_regime,5,36,10,3051
+intent_shift,B0_reactive,5,0,0,0
+intent_shift,B1_fixed_pipeline,5,0,0,0
+intent_shift,B2_act_think_budget,5,20,0,0
+intent_shift,adaptive_multi_regime,5,20,1,200
+nominal,B0_reactive,5,0,0,0
+nominal,B1_fixed_pipeline,5,0,0,0
+nominal,B2_act_think_budget,5,15,15,3123
+nominal,adaptive_multi_regime,5,70,2,411
+resource_shock,B0_reactive,5,0,0,0
+resource_shock,B1_fixed_pipeline,5,0,0,0
+resource_shock,B2_act_think_budget,5,0,0,0
+resource_shock,adaptive_multi_regime,5,0,0,0

@@ -128,5 +128,5 @@
 <rect x="276" y="684" width="90.27777777777779" height="6" rx="2" fill="#2563eb"/>
 <text x="938" y="690" font-family="Arial,sans-serif" font-size="10" fill="#374151">1.0</text>
 <line x1="36" y1="727" x2="1200" y2="727" stroke="#e5e7eb"/>
-<text x="36" y="739" font-family="Arial,sans-serif" font-size="10" fill="#6b7280">B3 is budget- and call-capped; no live Gemini API calls occurred in the committed 100-episode export. R2 and all social metrics remain synthetic.</text>
+<text x="36" y="739" font-family="Arial,sans-serif" font-size="10" fill="#6b7280">This figure shows the fallback-only 100-episode export. A separate earlier live-Gemini run recorded 185 attempts and 36 successful responses; R2 and social metrics remain synthetic.</text>
 </svg>

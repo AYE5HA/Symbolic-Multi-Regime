@@ -74,16 +74,18 @@ The current results are preliminary:
 
 Five seeds provide descriptive evidence only. Social-clearance measurements are simulated proximity proxies, not human evaluations. The report contains full tables, B3 episode-level failure details, API accounting, metric definitions and pinned provenance.
 
-**Hypothesis status in the current pilot:** H1 is inconclusive; H2 is not tested; H3 has preliminary, narrow evidence only. These are evidence-status labels for this pilot, not conclusions about whether the research hypotheses are true.
+**Hypothesis status in the current Ver2 pilot:** H1 is inconclusive; H2 is not established by the canonical pilot; H3 has preliminary, narrow evidence only. An earlier, separate four-policy exploratory run did use live Gemini (185 API attempts, 36 successful structured responses and 9,176 reported tokens), but it was not a controlled live-versus-fallback resource study. These are evidence-status labels, not conclusions about whether the research hypotheses are true.
+
+The earlier live-Gemini experiment is documented separately in [Live Gemini development test](docs/live-gemini-development-test.md), with its saved per-scenario counters in [the API-usage summary](results/live_gemini_exploratory/benchmark_api_usage_5seed.csv). The later 100-episode export remains a fallback-only run; its zero live-call counters apply only to that export.
 
 ## Reproducing the committed pilot
 
 1. Open the notebook in Google Colab or a compatible Jupyter environment.
 2. Install the notebook dependencies and execute cells in order.
-3. For an API-free rerun, set `R4_EXECUTION_MODE = "deterministic"`. Live Gemini requires a separately configured key and should be measured as a distinct experiment.
+3. For an API-free rerun, set `R4_EXECUTION_MODE = "deterministic"`. For live inference, configure the key privately and follow the separate experiment notes in [Live Gemini development test](docs/live-gemini-development-test.md).
 4. Compare the regenerated aggregate files with the committed exports in `results/notebook_pilot/`.
 
-The committed five-seed export was executed in a Python 3.13.5 notebook environment with no API key available. This README does not claim a fresh independent Colab reproduction. The earlier modular implementation is preserved under `ver1/`; it is not the source of the Ver2 notebook-pilot figures.
+The committed five-seed export was executed in a Python 3.13.5 notebook environment with no API key available and therefore recorded no live Gemini calls. This statement applies only to that export: an earlier executed notebook did run Gemini successfully, as documented in [the separate live-Gemini experiment record](docs/live-gemini-development-test.md). This README does not claim a fresh independent Colab reproduction. The earlier modular implementation is preserved under `ver1/`; it is not the source of the Ver2 notebook-pilot figures.
 
 ## Repository structure
 
@@ -91,6 +93,7 @@ The committed five-seed export was executed in a Python 3.13.5 notebook environm
 .
 ├── docs/
 │   ├── audit-and-scope.md
+│   ├── live-gemini-development-test.md
 │   ├── figures/pilot-outcomes.svg
 │   └── ver2-pilot-report.md
 ├── notebooks/
@@ -102,6 +105,8 @@ The committed five-seed export was executed in a Python 3.13.5 notebook environm
 │       ├── benchmark_5seed.csv
 │       ├── episodes_5seed.csv
 │       └── h3_ablation_5seed.csv
+├── results/live_gemini_exploratory/
+│   └── benchmark_api_usage_5seed.csv
 ├── ver1/                 # preserved earlier modular implementation
 └── README.md
 ```

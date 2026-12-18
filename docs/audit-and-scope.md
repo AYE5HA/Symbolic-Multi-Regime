@@ -13,7 +13,7 @@ This document separates what the current prototype demonstrates from what the br
 | Instruction/norm adaptation | At 2 seconds, the new goal, urgency, revision, and restricted-zone fields are written directly to the shared MissionState. | R4 interpretation of an instruction hidden from B0 and the other baselines. Every policy observes the changed state. |
 | Resource shock | The resource_shock flag is active from step zero, and the initial abstract budget is 14 rather than 40. The adaptive router suppresses R4 in this scenario. | A mid-episode shock, increased reasoning cost, or inference-latency disruption. |
 | R1 | Sampling-based risk estimation using Gaussian motion prediction and a Wilson upper bound; used to assess candidate actions against safety/social constraints. | Calibration and external validity of the risk estimate; a formal safety guarantee is not established. |
-| R4 | Optional Gemini-backed proposal interface; bounded heading bias and regime hint; local fallback. | Physical delay handling. R4 runs inline; wall-clock time is measured but does not advance simulation time. The committed export contains no live Gemini calls. |
+| R4 | Gemini 2.5 Flash integration with bounded heading-bias/regime proposals and local fallback. An earlier executed four-policy run recorded 185 API attempts, 36 successful structured responses and 9,176 reported tokens. | The later canonical export used fallback only. No controlled live-versus-fallback comparison, physical delay handling, or real-world validation. |
 | R2 | Logistic learner trained on 40 synthetic feature-label records sampled from hand-specified class ranges; 32 train and 8 held-out validation records. Runtime confidence is a 50/50 blend of learned and hand-coded smoothed heuristic scores. | Generalization to observed human demonstrations. The 1.00 validation score is a generator-internal check, not external validation. |
 | H1 - adaptation | The adaptive policy improves selected social-clearance proxies versus B0 in several scenarios. | A strong test under interactive human behaviour. Success is at ceiling in most conditions; time-to-goal and recovery time are not measured. |
 | H2 - resource trade-off | Abstract budget units and a budget-capped full-stack comparator. | H2 is not tested: there is no live always-deliberative comparison, no latency shock, and no predeclared non-inferiority bound. |
@@ -22,6 +22,12 @@ This document separates what the current prototype demonstrates from what the br
 | Decision traces | Logs state, selected resources, rationale strings, safety overrides, commands, and a trace_consistent flag. | A faithful audit. trace_consistent checks command speed and override bookkeeping; it does not replay the policy predicates or establish causal faithfulness. |
 | Statistics | Five paired seeds, aggregate means and paired descriptive differences. | Confirmatory inference. The pilot does not report confidence intervals or a power-based run count. |
 | External evaluation | Adapter interface and a synthetic adapter. | A verified SocNavBench, SocialGym 2.0, or physical-robot evaluation. |
+
+### Separate live-Gemini exploratory experiment
+
+An earlier executed notebook used Gemini 2.5 Flash through the Google Gen AI SDK. Its saved runtime metadata shows that the API key was available and the client initialized successfully. A separate R4 probe returned `ok_live_json` with 264 reported tokens. Its four-policy, five-seed main benchmark (80 episodes) recorded **185 API attempts, 36 successful structured responses and 9,176 reported tokens**. These counters are from that earlier experiment, not from the canonical five-policy export. The [experiment record](live-gemini-development-test.md) explains the distinction and links the per-cell counters.
+
+The canonical five-policy export remains fallback-only: 316 R4 deliberation invocations, but zero live API attempts, successful responses or reported tokens. Its zero counters must not be interpreted as evidence that the project never used Gemini.
 
 ### Representative episode visualization
 
@@ -32,7 +38,7 @@ This document separates what the current prototype demonstrates from what the br
 ### Hypothesis verdict at this stage
 
 - **H1 - inconclusive:** some simulated social-clearance differences are encouraging, but the scenario design is too scripted and success is mostly at ceiling.
-- **H2 - not tested:** the pilot does not measure the latency/resource trade-off against a genuine always-deliberative live-R4 baseline.
+- **H2 - not established:** an earlier exploratory benchmark exercised live Gemini and recorded API/token counters, but it did not make a controlled live-versus-fallback comparison against a genuinely always-deliberative baseline. The later canonical pilot is fallback-only.
 - **H3 - preliminary and narrow:** the R1 enabled/disabled ablation shows an effect for B0 in two scenarios, but provides weak evidence about the adaptive policy's dependence on R1.
 
 These are evidence-status labels for this pilot, not conclusions about whether the research hypotheses are true.
