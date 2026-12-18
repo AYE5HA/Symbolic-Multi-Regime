@@ -28,11 +28,9 @@ The project draws on research in resource-aware reasoning, socially aware naviga
 - **Embodied-R1:** explores spatial reasoning and grounding for embodied tasks, particularly robotic manipulation. It is related to the broader interest in embodied reasoning, although its task differs from social navigation.
 - **SocialGym 2.0 and SocNavBench:** provide established directions to consider for social-navigation evaluation. Neither has been used in the current pilot.
 
-Reading these directions together led to the central question: **how should a robot allocate reasoning and control capabilities when human behaviour, social context, mission demands, and available resources change?**
+Together, these works point to a shared tension: social navigation needs context-sensitive reasoning, but costly reasoning should not be invoked automatically. The first design was a choice between a fast navigation controller and a large reasoning model. That felt too limited for situations where the robot may also need to check safety, interpret human behaviour, or plan another route. The framework therefore treats these as separate capabilities that can be combined as the situation changes.
 
 These works inform the research direction; they do not establish the novelty of the proposed combination.
-
-Across these lines of work, a shared tension stands out: social navigation needs context-sensitive reasoning, but costly reasoning should not be invoked automatically. This led to the question of how a robot can combine fast control, social-context information, planning, and higher-level reasoning as the situation changes.
 
 ## 3. Proposed framework
 
