@@ -1,122 +1,99 @@
 # Resource-Aware Multi-Regime Reasoning for Social Robot Navigation
 
-This project investigates how a socially aware mobile robot should allocate reasoning and control capabilities as human behaviour, social context, mission requirements, and available resources change.
+This project explores how a socially aware mobile robot should decide **how much reasoning to use, which capabilities to involve, and when to involve them** as human behaviour, social context, mission requirements, and available resources change.
 
-The work began as a broader research idea about coordinating social navigation, reasoning, control, and limited computational resources. A small synthetic simulation study was later developed to test selected parts of that idea.
+## 1. The problem
 
-## Research question
+Human behaviour, social context, and mission requirements can change while a robot is navigating. More reasoning may help with a difficult decision, but it also takes time and computational resources.
+
+A robot therefore needs to do more than choose between moving reactively and calling a large reasoning model. It needs to decide how control and reasoning capabilities should be used as the situation changes, while keeping safety constraints and the mission in view.
+
+**Research question**
 
 > Under changing human behaviour and mission demands, how does allocating reasoning effort affect safety, social compliance, mission progress, and inference cost in mobile-robot navigation?
 
-The Ver2 pilot evaluates a narrower question in a synthetic 2D testbed. It does not establish real-world safety, human-judged social appropriateness, or actual foundation-model inference cost.
+This is the broader research question. The current Ver2 pilot tests selected parts of it in a synthetic 2D environment. It measures abstract reasoning-budget use in its main benchmark; it does not establish real-world safety, human-judged social appropriateness, or actual inference cost.
 
-For an overview of the implementation, evidence, and research limitations, see the [Evidence Audit and Scope](docs/audit-and-scope.md).
+For the experiment findings and links to the underlying data, see the [Results overview](results/README.md). The [Evidence Audit and Scope](docs/audit-and-scope.md) explains what is and is not established, and the [Ver2 Pilot Report](docs/ver2-pilot-report.md) gives the full experimental details.
 
-For the experimental methodology, implementation details, complete results, and ablation analysis, see the [Detailed Ver2 Pilot Report](docs/ver2-pilot-report.md).
+**Current status:** research prototype; synthetic 2D pilot; five paired seeds; no evaluation in an external social-navigation benchmark or on a physical robot.
 
-**Current status:** research prototype; synthetic 2D pilot; descriptive results (five seeds); not validated on human trajectories, an external social-navigation simulator, or a physical robot.
+## 2. Research context
 
-## Research context
+The project draws on research in resource-aware reasoning, socially aware navigation, and embodied reasoning:
 
-The project draws on several related directions:
+- **RARRL — resource-aware reasoning:** studies how an embodied agent can choose reasoning roles and allocate a computational budget. It motivates the question of when and how much an agent should reason.
+- **PAD — socially aware navigation and interaction:** connects perception, social context, mission objectives, safety, and interaction. It shows why navigation around people involves more than geometric obstacle avoidance.
+- **SocialNav:** brings high-level social-norm reasoning together with low-level trajectory generation.
+- **Embodied-R1:** explores spatial reasoning and grounding for embodied tasks, particularly robotic manipulation. It is related to the broader interest in embodied reasoning, although its task differs from social navigation.
+- **SocialGym 2.0 and SocNavBench:** provide established directions to consider for social-navigation evaluation. Neither has been used in the current pilot.
 
-- **RARRL — resource-aware reasoning:** studies high-level orchestration of reasoning roles and computational budgets in embodied agents. It motivates the broader question of when and how much an agent should reason.
-- **PAD — socially aware navigation and interaction:** combines perception, social context and linguistic intent to inform safe replanning or context-appropriate verbal interaction.
-- **SocialNav:** connects high-level social-norm reasoning with low-level socially compliant trajectory generation.
-- **Embodied-R1:** explores grounded embodied reasoning for robotic manipulation, using pointing as an intermediate representation between vision-language understanding and lower-level action.
-- **SocialGym 2.0 and SocNavBench:** provide candidate simulation and evaluation references for social navigation. Neither benchmark has been evaluated in the current pilot.
+Reading these directions together led to the central question: **how should a robot allocate reasoning and control capabilities when human behaviour, social context, mission demands, and available resources change?**
 
-These works motivate the research direction; they do not establish the novelty of this project by themselves.
+These works inform the research direction; they do not establish the novelty of the proposed combination.
 
-## Proposed framework
+## 3. Proposed framework
 
-The proposed approach is a **hybrid neuro-symbolic, multi-regime architecture**. R0–R4 describe capabilities that can be composed at different rates and with different decision authority; they are not mutually exclusive states in a rigid sequence.
+The proposed approach is a **hybrid neuro-symbolic, multi-regime architecture** that coordinates control, social-context estimation, planning, and deliberation. R0–R4 describe capabilities that can be combined and used at different rates. They are not five mutually exclusive states in a fixed sequence.
 
 | Capability | Intended role |
 |---|---|
-| **R0 — Reflexive navigation and control** | Fast, goal-directed movement. |
-| **R1 — Risk estimation and safety constraints** | Sampling-based risk estimation using Gaussian motion prediction and a Wilson upper bound to assess candidate actions against explicit physical-safety and social constraints; intended as an always-on layer. |
-| **R2 — Social-context and intent estimation** | Uses observed trajectories and social cues to estimate human behaviour under uncertainty. |
-| **R3 — Local planning and counterfactual evaluation** | Evaluates candidate trajectories, detours and subgoals when reactive control is insufficient. |
-| **R4 — Deliberative reasoning** | Handles semantic ambiguity, complex instruction changes and multi-party interaction. |
-| **Orchestrator** | Uses mission state, human behaviour and social context, safety conditions, uncertainty, history, and remaining resources to decide which capabilities should contribute. |
+| **R0 — Reflexive navigation and control** | Maintains fast, goal-directed movement. |
+| **R1 — Safety and social constraints** | Checks candidate actions against defined physical-safety and social limits. It is intended to remain active as an independent safety layer. |
+| **R2 — Social-context and intent estimation** | Uses trajectories and social cues to estimate human behaviour under uncertainty. |
+| **R3 — Local planning and counterfactual evaluation** | Compares candidate paths, detours, and subgoals when reactive control is not enough. |
+| **R4 — Deliberative reasoning** | Handles situations that need higher-level reasoning, such as ambiguous instructions or complex interactions. |
 
-The design allows multiple capabilities to remain active together. Learning from demonstrations and observed behaviour remains part of the broader research direction.
+The orchestrator uses mission state, human behaviour and social context, safety conditions, uncertainty, history, and remaining resources to decide which capabilities should contribute to a decision. More than one capability can be active at a time.
 
-## Novelty boundary
+> **Use only as much reasoning as the situation warrants, while keeping safety in control.**
 
-The individual components are informed by existing work in resource-aware reasoning, socially aware navigation, embodied reasoning, prediction, and constrained planning. The intended contribution is to investigate their combination as a resource-aware, safety-constrained, multi-regime reasoning and control framework for social navigation.
+Learning from demonstrations and observed behaviour remains part of the broader research direction. The current prototype implements only selected parts of the proposed framework.
 
-The current prototype is an integration pilot. It does not establish that the combined architecture is novel, that each capability is independently effective, or that the system is validated for deployment.
+## 4. Ver2 implementation and pilot
 
-## Ver2 pilot and hypotheses
+Ver2 puts selected parts of the framework into a seeded synthetic 2D navigation environment. The notebook includes reflexive control, risk estimation, social-context estimation, local path planning, symbolic social rules, case retrieval, a proposal critic, an adaptive orchestrator, and an optional Gemini-backed R4 component.
+
+The main pilot compares five policies across four scenarios and five paired seeds (42–46), for **100 episodes**. A separate **40-episode R1 shield ablation** was also run.
 
 The Ver2 evaluation question is:
 
-> In this synthetic 2D testbed, how does adaptive multi-regime orchestration compare with the implemented baselines on task performance, simulated safety/social proxies, and abstract reasoning-budget use?
+> In this synthetic 2D testbed, how does adaptive multi-regime orchestration compare with the implemented baselines on task performance, simulated safety/social measures, and abstract reasoning-budget use?
 
-The project is organized around three hypothesis areas, referred to as H1–H3 in the pilot report:
-
-- **H1 — Adaptation:** whether adaptive reasoning allocation improves social compliance and mission adaptation under changing human behaviour and mission demands, compared with reactive and fixed-pipeline baselines.
-- **H2 — Resource trade-off:** whether selective reasoning allocation reduces reasoning-resource use while keeping task and safety outcomes within pre-specified bounds, compared with an always-deliberative reference.
-- **H3 — Safety layer:** whether the R1 risk-estimation layer reduces unsafe outcomes compared with operation without R1.
-
-The pilot compares five policies across four scenarios with five paired seeds (42–46), for 100 main-benchmark episodes. A separate 40-episode R1 ablation was also run.
-
-**Baseline note:** B2 is a project-defined heuristic for act-versus-think allocation. It is inspired by the broader reasoning-allocation problem studied by RARRL, but it is not a reproduction of RARRL's learned orchestration policy.
-
-The current results are preliminary:
+### What the pilot shows
 
 - All five policies reached the goal without collision in the nominal and intent-shift scenarios.
-- B3, the budget-capped full reasoning-stack comparator, had a mean success rate of 0.80 in instruction/norm-change and resource-shock; the other policies had 1.00.
-- Adaptive recorded fewer social-violation steps than the reactive baseline in all four scenarios. However, in the nominal scenario B1 and B2 each recorded 0.6 social-violation steps per episode, compared with 1.4 for adaptive; adaptive was not the best policy on this measure in every scenario.
-- In the two-scenario R1 ablation, disabling R1 was associated with collisions for B0. The adaptive policy's success and collision outcomes did not change between R1 settings in either tested scenario.
+- B3, the budget-capped full-reasoning policy, had a mean success rate of 0.80 in the instruction/norm-change and resource-shock scenarios. The other policies had 1.00.
+- Compared with the reactive baseline, the adaptive policy recorded fewer social-violation steps and greater minimum clearance in all four scenarios.
+- The adaptive policy was not best on every measure: in the nominal scenario, B1 and B2 each recorded 0.6 social-violation steps per episode, compared with 1.4 for the adaptive policy.
+- In the two-scenario R1 ablation, disabling the shield was associated with collisions for the reactive baseline. The adaptive policy's success and collision results did not change between shield settings in those scenarios.
 
-Five seeds provide descriptive evidence only. Social-clearance measurements are simulated proximity proxies, not human evaluations. The report contains full tables, B3 episode-level failure details, API accounting, metric definitions and pinned provenance.
+Five seeds provide descriptive evidence only. The human paths are scripted and do not react to the robot. Social-clearance measurements are simulated proxies, not human evaluations. The full results and limitations are in the [Results overview](results/README.md) and [pilot report](docs/ver2-pilot-report.md).
 
-**Hypothesis status in the current Ver2 pilot:** H1 is inconclusive; H2 has partial experimental evidence, but remains unestablished; H3 has preliminary, narrow evidence only. An earlier, separate four-policy exploratory run did use live Gemini (185 API attempts, 36 successful structured responses and 9,176 reported tokens), but it did not include the matched always-deliberative live-R4 baseline required by H2. These are evidence-status labels, not conclusions about whether the research hypotheses are true.
+### Hypothesis status
 
-The earlier live-Gemini experiment is documented separately in [Live Gemini development test](docs/live-gemini-development-test.md). Its [executed notebook with saved Colab outputs](notebooks/SocialNavR1_LiveGemini_Exploratory.ipynb) and [per-scenario API-usage summary](results/live_gemini_exploratory/benchmark_api_usage_5seed.csv) are retained. The later 100-episode export remains a fallback-only run; its zero live-call counters apply only to that export.
+- **H1 — Adaptation:** inconclusive; the social-clearance results are encouraging in this testbed, but the scripted scenarios and ceiling-level success limit what they establish.
+- **H2 — Resource trade-off:** partial evidence from an earlier live-Gemini experiment, but not established because that experiment did not include a matched always-deliberative live-R4 baseline.
+- **H3 — Safety layer:** preliminary and narrow; the ablation shows a clear effect for the reactive baseline, but little change in the adaptive policy.
 
-## Reproducing the committed pilot
+The repository keeps the earlier live-Gemini experiment separate from the later five-policy pilot. The [Results overview](results/README.md) presents both without combining their results.
 
-1. Open the notebook in Google Colab or a compatible Jupyter environment.
-2. Install the notebook dependencies and execute cells in order.
-3. For an API-free rerun, set `R4_EXECUTION_MODE = "deterministic"`. For live inference, configure the key privately and follow the separate experiment notes in [Live Gemini development test](docs/live-gemini-development-test.md).
-4. Compare the regenerated aggregate files with the committed exports in `results/notebook_pilot/`.
+## 5. Further investigation
 
-The committed five-seed export was executed in a Python 3.13.5 notebook environment with no API key available and therefore recorded no live Gemini calls. This statement applies only to that export: an earlier executed notebook did run Gemini successfully, as documented in [the separate live-Gemini experiment record](docs/live-gemini-development-test.md). This README does not claim a fresh independent Colab reproduction. The earlier modular implementation is preserved under `ver1/`; it is not the source of the Ver2 notebook-pilot figures.
+Further work can test the system in an established social-navigation environment, check the social-context learner on human-collected trajectories, and measure actual inference time and token use under matched conditions. Human assessment would be needed to evaluate whether the robot's behaviour is socially appropriate; physical-robot testing would be a later step.
 
-## Repository structure
+## 6. Repository structure
 
-```text
-.
-├── docs/
-│   ├── audit-and-scope.md
-│   ├── live-gemini-development-test.md
-│   ├── figures/pilot-outcomes.svg
-│   └── ver2-pilot-report.md
-├── notebooks/
-│   ├── SocialNavR1_Final.ipynb
-│   └── SocialNavR1_LiveGemini_Exploratory.ipynb
-├── results/
-│   └── notebook_pilot/
-│       ├── README.md
-│       ├── RUN_METADATA.md
-│       ├── benchmark_5seed.csv
-│       ├── episodes_5seed.csv
-│       └── h3_ablation_5seed.csv
-├── results/live_gemini_exploratory/
-│   └── benchmark_api_usage_5seed.csv
-├── ver1/                 # preserved earlier modular implementation
-└── README.md
-```
+- **docs/** — evidence audit, detailed report, and figures.
+- **notebooks/** — the later five-policy pilot notebook and the earlier executed live-Gemini notebook.
+- **results/** — the results overview, exported benchmark data, and API-use summary.
+- **ver1/** — the preserved earlier modular implementation.
 
 ## References
 
-1. Jun Liu, Pu Zhao, Zhenglun Kong, Xuan Shen, Peiyan Dong, Fan Yang, Lin Cui, Hao Tang, Geng Yuan, Wei Niu, Wenbin Zhang, Xue Lin, Gaowen Liu, Yanzhi Wang, and Dong Huang. 2026. **When Should a Robot Think? Resource-Aware Reasoning via Reinforcement Learning for Embodied Robotic Decision-Making.** arXiv:2603.16673. [arXiv](https://arxiv.org/abs/2603.16673).
-2. Edison Jair Bejarano Sepulveda, Valerio Bo, Alberto Sanfeliu, and Anais Garrell. 2026. **Perception–Awareness–Decision: Socially-Aware Robot Navigation and Interaction.** Companion Proceedings of the 21st ACM/IEEE International Conference on Human-Robot Interaction (HRI Companion '26), pp. 258–262. [DOI](https://doi.org/10.1145/3776734.3794394).
-3. Ziyi Chen, Yingnan Guo, Zedong Chu, Minghua Luo, Yanfen Shen, Mingchao Sun, Junjun Hu, Shichao Xie, Kuan Yang, Pei Shi, Zhining Gu, Lu Liu, Honglin Han, Xiaolong Wu, Mu Xu, and Yu Zhang. 2026. **SocialNav: Training Human-Inspired Foundation Model for Socially-Aware Embodied Navigation.** Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 28796–28806. [CVF Open Access](https://openaccess.thecvf.com/content/CVPR2026/html/Chen_SocialNav_Training_Human-Inspired_Foundation_Model_for_Socially-Aware_Embodied_Navigation_CVPR_2026_paper.html).
-4. Yifu Yuan, Haiqin Cui, Yaoting Huang, Yibin Chen, Fei Ni, Zibin Dong, Pengyi Li, Yan Zheng, Hongyao Tang, and Jianye Hao. 2026. **Embodied-R1: Reinforced Embodied Reasoning for General Robotic Manipulation.** International Conference on Learning Representations (ICLR). [Project page](https://embodied-r1.github.io/).
-5. Rohan Chandra, Zayne Sprague, and Joydeep Biswas. 2024. **SOCIALGYM 2.0: Simulator for Multi-Robot Learning and Navigation in Shared Human Spaces.** Proceedings of the AAAI Conference on Artificial Intelligence, 38(21), pp. 23778–23780. [DOI](https://doi.org/10.1609/aaai.v38i21.30562).
-6. Abhijat Biswas, Allan Wang, Gustavo Silvera, Aaron Steinfeld, and Henny Admoni. 2022. **SocNavBench: A Grounded Simulation Testing Framework for Evaluating Social Navigation.** ACM Transactions on Human-Robot Interaction, 11(3), Article 26, pp. 1–24. [DOI](https://doi.org/10.1145/3476413).
+1. Jun Liu, Pu Zhao, Zhenglun Kong, Xuan Shen, Peiyan Dong, Fan Yang, Lin Cui, Hao Tang, Geng Yuan, Wei Niu, Wenbin Zhang, Xue Lin, Gaowen Liu, Yanzhi Wang, and Dong Huang. 2026. **When Should a Robot Think? Resource-Aware Reasoning via Reinforcement Learning for Embodied Robotic Decision-Making.** [arXiv](https://arxiv.org/abs/2603.16673).
+2. Edison Jair Bejarano Sepulveda, Valerio Bo, Alberto Sanfeliu, and Anais Garrell. 2026. **Perception–Awareness–Decision: Socially-Aware Robot Navigation and Interaction.** [DOI](https://doi.org/10.1145/3776734.3794394).
+3. Ziyi Chen, Yingnan Guo, Zedong Chu, Minghua Luo, Yanfen Shen, Mingchao Sun, Junjun Hu, Shichao Xie, Kuan Yang, Pei Shi, Zhining Gu, Lu Liu, Honglin Han, Xiaolong Wu, Mu Xu, and Yu Zhang. 2026. **SocialNav: Training Human-Inspired Foundation Model for Socially-Aware Embodied Navigation.** [CVF Open Access](https://openaccess.thecvf.com/content/CVPR2026/html/Chen_SocialNav_Training_Human-Inspired_Foundation_Model_for_Socially-Aware_Embodied_Navigation_CVPR_2026_paper.html).
+4. Yifu Yuan, Haiqin Cui, Yaoting Huang, Yibin Chen, Fei Ni, Zibin Dong, Pengyi Li, Yan Zheng, Hongyao Tang, and Jianye Hao. 2026. **Embodied-R1: Reinforced Embodied Reasoning for General Robotic Manipulation.** [Project page](https://embodied-r1.github.io/).
+5. Rohan Chandra, Zayne Sprague, and Joydeep Biswas. 2024. **SOCIALGYM 2.0: Simulator for Multi-Robot Learning and Navigation in Shared Human Spaces.** [DOI](https://doi.org/10.1609/aaai.v38i21.30562).
+6. Abhijat Biswas, Allan Wang, Gustavo Silvera, Aaron Steinfeld, and Henny Admoni. 2022. **SocNavBench: A Grounded Simulation Testing Framework for Evaluating Social Navigation.** [DOI](https://doi.org/10.1145/3476413).
