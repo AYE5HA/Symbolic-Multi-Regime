@@ -76,7 +76,7 @@ Five seeds provide descriptive evidence only. Social-clearance measurements are 
 
 **Hypothesis status in the current Ver2 pilot:** H1 is inconclusive; H2 has partial experimental evidence, but remains unestablished; H3 has preliminary, narrow evidence only. An earlier, separate four-policy exploratory run did use live Gemini (185 API attempts, 36 successful structured responses and 9,176 reported tokens), but it did not include the matched always-deliberative live-R4 baseline required by H2. These are evidence-status labels, not conclusions about whether the research hypotheses are true.
 
-The earlier live-Gemini experiment is documented separately in [Live Gemini development test](docs/live-gemini-development-test.md). Its [executed notebook with saved Colab outputs](notebooks/archive/SocialNavR1_live_gemini_exploratory.ipynb) and [per-scenario API-usage summary](results/live_gemini_exploratory/benchmark_api_usage_5seed.csv) are retained. The later 100-episode export remains a fallback-only run; its zero live-call counters apply only to that export.
+The earlier live-Gemini experiment is documented separately in [Live Gemini development test](docs/live-gemini-development-test.md). Its [executed notebook with saved Colab outputs](notebooks/SocialNavR1_LiveGemini_Exploratory.ipynb) and [per-scenario API-usage summary](results/live_gemini_exploratory/benchmark_api_usage_5seed.csv) are retained. The later 100-episode export remains a fallback-only run; its zero live-call counters apply only to that export.
 
 ## Reproducing the committed pilot
 
@@ -98,8 +98,7 @@ The committed five-seed export was executed in a Python 3.13.5 notebook environm
 │   └── ver2-pilot-report.md
 ├── notebooks/
 │   ├── SocialNavR1_Final.ipynb
-│   └── archive/
-│       └── SocialNavR1_live_gemini_exploratory.ipynb
+│   └── SocialNavR1_LiveGemini_Exploratory.ipynb
 ├── results/
 │   └── notebook_pilot/
 │       ├── README.md

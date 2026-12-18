@@ -2,7 +2,7 @@
 
 This page records a live-model experiment from an earlier notebook iteration. It is separate from the later five-policy benchmark committed as the canonical Ver2 pilot. The two result sets are not combined.
 
-**Executed notebook:** [`SocialNavR1_live_gemini_exploratory.ipynb`](../notebooks/archive/SocialNavR1_live_gemini_exploratory.ipynb), retained with its seven executed cells and saved Colab outputs. The original shared file's SHA-256 was `b3453ea7e8112822de11dd54575f40de751148cf036b1f4c4a7c6b6a78738749`.
+**Executed notebook:** [`SocialNavR1_live_gemini_exploratory.ipynb`](../notebooks/SocialNavR1_LiveGemini_Exploratory.ipynb), retained with its seven executed cells and saved Colab outputs. The original shared file's SHA-256 was `b3453ea7e8112822de11dd54575f40de751148cf036b1f4c4a7c6b6a78738749`.
 
 ## Executed notebook and model
 

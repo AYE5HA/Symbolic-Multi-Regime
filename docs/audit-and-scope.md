@@ -25,7 +25,7 @@ This document separates what the current prototype demonstrates from what the br
 
 ### Separate live-Gemini exploratory experiment
 
-An earlier executed notebook used Gemini 2.5 Flash through the Google Gen AI SDK. Its saved runtime metadata shows that the API key was available and the client initialized successfully. A separate R4 probe returned `ok_live_json` with 264 reported tokens. Its four-policy, five-seed main benchmark (80 episodes) recorded **185 API attempts, 36 successful structured responses and 9,176 reported tokens**. These counters are from that earlier experiment, not from the canonical five-policy export. The [experiment record](live-gemini-development-test.md) links the archived executed notebook and per-cell counters.
+An earlier executed notebook used Gemini 2.5 Flash through the Google Gen AI SDK. Its saved runtime metadata shows that the API key was available and the client initialized successfully. A separate R4 probe returned `ok_live_json` with 264 reported tokens. Its four-policy, five-seed main benchmark (80 episodes) recorded **185 API attempts, 36 successful structured responses and 9,176 reported tokens**. These counters are from that earlier experiment, not from the canonical five-policy export. The [executed live-Gemini notebook](../notebooks/SocialNavR1_LiveGemini_Exploratory.ipynb), [experiment record](live-gemini-development-test.md), and per-cell counters are retained.
 
 The canonical five-policy export remains fallback-only: 316 R4 deliberation invocations, but zero live API attempts, successful responses or reported tokens. Its zero counters must not be interpreted as evidence that the project never used Gemini.
 
