@@ -36,9 +36,9 @@ The executed notebook then reports a main benchmark with four scenarios, four po
 |---|---:|
 | Gemini API request attempts | **185** |
 | Successful structured Gemini responses | **36** |
-| Reported tokens across successful benchmark responses | **9,176** |
+| Reported tokens recorded by the API wrapper | **9,176** |
 
-The attempts and successful responses are different counters. The earlier implementation increments its API-call counter before sending a request, while its success counter increments only after the response is parsed and accepted. It does not preserve a full failure taxonomy, so the 149 attempts that did not become successful structured responses should not all be labelled API failures.
+The attempts and successful responses are different counters. The earlier implementation increments its API-call counter before sending a request, while its success counter increments only after the response is parsed and accepted. The token counter is updated as soon as response usage metadata is available, before structured-output validation; therefore, 9,176 is the wrapper-recorded token total and should not be interpreted as tokens from only the 36 accepted responses. The implementation does not preserve a full failure taxonomy, so the 149 attempts that did not become successful structured responses should not all be labelled API failures.
 
 The per-scenario and per-policy counters are transcribed from the saved benchmark output in [`benchmark_api_usage_5seed.csv`](../results/live_gemini_exploratory/benchmark_api_usage_5seed.csv). The live calls occurred in B2 and the adaptive policy; B0 and B1 did not invoke R4 in this run.
 
